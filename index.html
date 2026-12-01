@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>富里文化生態地景導覽手冊｜縱谷米鄉的土地吟唱（日系水彩手帳版）</title>
+  <title>富里文化生態地景導覽手冊：縱谷米鄉的土地吟唱</title>
 
-  <!-- Google Fonts: LXGW WenKai TC (霞鶩文楷), Klee One (日系硬筆手寫), Caveat (手寫英數) -->
+  <!-- Google Fonts: Handcrafted Watercolor Sketchbook Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -15,26 +15,30 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Real QR Code Generator (with automatic API image fallback) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            paper: '#FBF7EE',
-            paperWarm: '#F5EEDB',
-            desk: '#EAE1CE',
-            gold: '#D8A23C',
-            terrace: '#5C8A60',
-            pine: '#2D4B3B',
-            mist: '#6A92A6',
-            earth: '#7A5B41',
-            sunset: '#D37647',
-            stamp: '#B84334',
-            ink: '#312B24',
+            paper: '#fbf7ee',
+            paperwarm: '#f4ebd9',
+            ink: '#2d2924',
+            pine: '#2c4a3b',
+            terrace: '#5e8458',
+            sprout: '#8cae6e',
+            gold: '#d5a13d',
+            ochre: '#b87638',
+            mist: '#7c9aa6',
+            earth: '#6e5844',
+            seal: '#b64336',
           },
           fontFamily: {
             wenkai: ['"LXGW WenKai TC"', '"Klee One"', 'serif'],
-            klee: ['"Klee One"', '"LXGW WenKai TC"', 'serif'],
+            klee: ['"Klee One"', '"LXGW WenKai TC"', 'sans-serif'],
             caveat: ['"Caveat"', 'cursive'],
           },
         },
@@ -43,39 +47,34 @@
   </script>
 
   <style>
-    :root {
-      --paper: #FBF7EE;
-      --desk: #EAE1CE;
-      --ink: #312B24;
-      --pine: #2D4B3B;
-      --earth: #7A5B41;
-      --gold: #D8A23C;
-      --stamp: #B84334;
-    }
-
+    /* =====================================================================
+       BASE & HANDMADE WASHI PAPER TEXTURE
+       ===================================================================== */
     * {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      font-family: 'LXGW WenKai TC', 'Klee One', serif;
-      color: var(--ink);
-      background-color: var(--desk);
-      /* Handmade Xuan paper & gentle watercolor desk wash */
+      color: #2d2924;
+      font-family: 'Klee One', 'LXGW WenKai TC', sans-serif;
+      background-color: #ebe2d0;
       background-image:
-        radial-gradient(circle at 10% 15%, rgba(216, 162, 60, 0.16), transparent 36%),
-        radial-gradient(circle at 90% 18%, rgba(92, 138, 96, 0.13), transparent 38%),
-        radial-gradient(circle at 18% 86%, rgba(106, 146, 166, 0.13), transparent 36%),
-        radial-gradient(circle at 86% 84%, rgba(211, 118, 71, 0.12), transparent 36%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
-      min-height: 100vh;
+        radial-gradient(circle at 18% 12%, rgba(255, 252, 244, 0.72), transparent 46%),
+        radial-gradient(circle at 84% 86%, rgba(213, 161, 61, 0.14), transparent 42%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(110, 88, 68, 0.025) 0px,
+          rgba(110, 88, 68, 0.025) 2px,
+          transparent 2px,
+          transparent 9px
+        );
       overflow-x: hidden;
+      min-height: 100vh;
     }
 
     /* =====================================================================
-       FIXED LOGICAL CANVAS (540 x 780) + PROPORTIONAL SCALER
-       Guarantees identical typography & 0% clipping at any viewport or zoom
+       RICE GRAIN LOGICAL CANVAS (540 x 780) & SCALING WRAPPER
        ===================================================================== */
     .grain-scaler {
       position: relative;
@@ -84,7 +83,7 @@
       margin: 0 auto;
     }
 
-    .grain-stage {
+    .grain-canvas {
       position: absolute;
       top: 0;
       left: 0;
@@ -92,258 +91,186 @@
       height: 780px;
       transform-origin: top left;
       will-change: transform;
+      user-select: none;
     }
 
-    /* Rice-grain drop shadow & hover interaction */
-    .rice-card-wrap {
+    /* Drop shadow following the organic rice-grain silhouette */
+    .grain-shadow {
       position: relative;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), filter 0.36s ease;
-      filter: drop-shadow(0 14px 20px rgba(45, 75, 59, 0.14))
-              drop-shadow(0 3px 6px rgba(122, 91, 65, 0.12));
+      width: 540px;
+      height: 780px;
+      filter: drop-shadow(0 12px 18px rgba(58, 45, 31, 0.18))
+        drop-shadow(0 3px 5px rgba(58, 45, 31, 0.12));
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
     }
 
-    .overview-clickable {
+    .grain-clickable {
       cursor: pointer;
     }
 
-    .overview-clickable:hover {
-      transform: translateY(-8px) scale(1.015);
-      filter: drop-shadow(0 22px 28px rgba(45, 75, 59, 0.22))
-              drop-shadow(0 6px 12px rgba(216, 162, 60, 0.22));
-      z-index: 20;
+    .grain-clickable:hover .grain-shadow {
+      transform: translateY(-7px) scale(1.015);
+      filter: drop-shadow(0 18px 26px rgba(44, 74, 59, 0.24))
+        drop-shadow(0 4px 8px rgba(58, 45, 31, 0.14));
     }
 
-    .overview-clickable:hover .hover-hint {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
-    .hover-hint {
+    /* Clipped interior of the rice grain */
+    .grain-clip-body {
       position: absolute;
-      bottom: 24px;
-      left: 50%;
-      transform: translate(-50%, 8px);
-      opacity: 0;
-      transition: all 0.25s ease;
-      pointer-events: none;
-      z-index: 30;
-    }
-
-    /* Clipped Plump Taiwan Fuli Rice Grain Interior (540 x 780) */
-    .rice-grain-body {
-      position: relative;
+      inset: 0;
       width: 540px;
       height: 780px;
-      background-color: var(--paper);
-      background-image:
-        radial-gradient(ellipse at 50% 6%, rgba(255, 255, 255, 0.72), transparent 52%),
-        radial-gradient(ellipse at 22% 35%, rgba(216, 162, 60, 0.06), transparent 48%),
-        radial-gradient(ellipse at 78% 78%, rgba(92, 138, 96, 0.06), transparent 46%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.05'/%3E%3C/svg%3E");
       clip-path: url(#fuli-rice-clip);
       -webkit-clip-path: url(#fuli-rice-clip);
+      background-color: #fbf7ee;
+      background-image:
+        radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.85), transparent 55%),
+        radial-gradient(circle at 74% 85%, rgba(226, 210, 178, 0.35), transparent 52%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
-    /* Subtle accordion fold light/shadow in overview */
-    .fold-shade-odd .rice-grain-body::after {
+    /* Subtle accordion fold shading for overview mode */
+    .fold-shade-odd .grain-clip-body::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0%, transparent 16%, transparent 84%, rgba(122, 91, 65, 0.065) 100%);
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, transparent 28%, rgba(110, 88, 68, 0.07) 100%);
       pointer-events: none;
-      z-index: 15;
+      z-index: 35;
     }
-    .fold-shade-even .rice-grain-body::after {
+
+    .fold-shade-even .grain-clip-body::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(122, 91, 65, 0.065) 0%, transparent 16%, transparent 84%, rgba(255, 255, 255, 0.22) 100%);
+      background: linear-gradient(90deg, rgba(110, 88, 68, 0.08) 0%, transparent 32%, rgba(255, 255, 255, 0.12) 100%);
       pointer-events: none;
-      z-index: 15;
+      z-index: 35;
     }
 
-    /* Hand-drawn double ink frame overlay */
-    .rice-grain-frame {
+    /* Double hand-drawn ink border overlay */
+    .grain-border-svg {
       position: absolute;
       inset: 0;
       width: 540px;
       height: 780px;
       pointer-events: none;
-      z-index: 22;
+      z-index: 40;
     }
 
-    /* Accordion vertical dashed fold seam between pages (Desktop 4-col) */
+    /* Accordion fold crease connector between rice grains */
     .fold-seam {
       position: absolute;
-      top: 9%;
-      bottom: 9%;
-      right: -11px;
-      width: 2px;
-      border-right: 1.8px dashed rgba(122, 91, 65, 0.38);
+      right: -12px;
+      top: 28%;
+      height: 44%;
+      width: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
-      display: none;
+      z-index: 5;
     }
-    @media (min-width: 1024px) {
-      .fold-seam {
-        display: block;
-      }
+
+    .fold-seam::before {
+      content: '';
+      height: 100%;
+      border-left: 2px dashed rgba(110, 88, 68, 0.35);
     }
 
     /* =====================================================================
-       ORGANIC HANDMADE JOURNAL COMPONENTS (Inside 540x780 Safe Zone)
+       SKETCHBOOK DECORATIVE ELEMENTS (WASHI TAPE, SEALS, CARDS)
        ===================================================================== */
-
-    /* Vermilion Carved Stamp (朱紅手刻小印章) */
-    .red-stamp {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1.6px solid #B84334;
-      color: #B84334;
-      background: rgba(184, 67, 52, 0.06);
-      border-radius: 5px 7px 4px 6px;
-      font-family: 'LXGW WenKai TC', serif;
-      font-weight: 700;
-      line-height: 1.05;
-      transform: rotate(-4deg);
-      box-shadow: inset 0 0 0 0.7px rgba(184, 67, 52, 0.35);
-    }
-
-    /* Translucent Washi Tape (半透明紙膠帶) */
     .washi-tape {
       position: absolute;
-      height: 16px;
+      height: 14px;
+      opacity: 0.78;
       border-radius: 2px;
-      opacity: 0.72;
+      box-shadow: 0 1px 2px rgba(45, 41, 36, 0.1);
       pointer-events: none;
-      z-index: 18;
-      box-shadow: 0 1px 2px rgba(49, 43, 36, 0.08);
+      z-index: 20;
     }
+
     .washi-gold {
       background: repeating-linear-gradient(
         -45deg,
-        rgba(227, 186, 98, 0.72),
-        rgba(227, 186, 98, 0.72) 5px,
-        rgba(246, 228, 178, 0.78) 5px,
-        rgba(246, 228, 178, 0.78) 10px
+        rgba(213, 161, 61, 0.55),
+        rgba(213, 161, 61, 0.55) 6px,
+        rgba(244, 235, 217, 0.72) 6px,
+        rgba(244, 235, 217, 0.72) 12px
       );
     }
+
     .washi-green {
       background: repeating-linear-gradient(
         45deg,
-        rgba(128, 168, 128, 0.65),
-        rgba(128, 168, 128, 0.65) 6px,
-        rgba(182, 208, 176, 0.65) 6px,
-        rgba(182, 208, 176, 0.65) 12px
+        rgba(140, 174, 110, 0.52),
+        rgba(140, 174, 110, 0.52) 5px,
+        rgba(251, 247, 238, 0.7) 5px,
+        rgba(251, 247, 238, 0.7) 10px
       );
     }
+
     .washi-mist {
       background: repeating-linear-gradient(
         -35deg,
-        rgba(130, 168, 186, 0.62),
-        rgba(130, 168, 186, 0.62) 6px,
-        rgba(195, 218, 228, 0.68) 6px,
-        rgba(195, 218, 228, 0.68) 12px
+        rgba(124, 154, 166, 0.5),
+        rgba(124, 154, 166, 0.5) 6px,
+        rgba(251, 247, 238, 0.72) 6px,
+        rgba(251, 247, 238, 0.72) 12px
       );
     }
 
-    /* Organic Soft Watercolor Note Blob (取代生硬直角框) */
-    .organic-note {
-      position: relative;
-      background: rgba(255, 253, 247, 0.74);
-      border: 1.2px solid rgba(122, 91, 65, 0.28);
-      border-radius: 20px 26px 22px 18px / 18px 22px 26px 20px;
-      padding: 10px 15px;
-      box-shadow: 2px 3px 0 rgba(216, 162, 60, 0.12);
-    }
-    .organic-note-alt {
-      position: relative;
-      background: rgba(244, 236, 216, 0.56);
-      border: 1.2px dashed rgba(92, 138, 96, 0.42);
-      border-radius: 26px 18px 24px 20px / 20px 26px 18px 24px;
-      padding: 10px 15px;
+    .hand-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: 1.8px solid #b64336;
+      border-radius: 6px 8px 5px 7px;
+      color: #b64336;
+      font-family: 'LXGW WenKai TC', serif;
+      font-weight: 700;
+      font-size: 11px;
+      line-height: 1.05;
+      background: rgba(182, 67, 54, 0.06);
+      transform: rotate(-5deg);
+      box-shadow: inset 0 0 0 1px rgba(182, 67, 54, 0.25);
+      flex-shrink: 0;
     }
 
-    /* Handwritten Section Title with Wavy Hand-Drawn Underline */
+    .sketch-card {
+      position: relative;
+      background: rgba(255, 253, 248, 0.84);
+      border: 1.3px solid rgba(110, 88, 68, 0.32);
+      border-radius: 16px 20px 14px 18px / 14px 16px 18px 15px;
+      box-shadow: 2px 3px 0 rgba(110, 88, 68, 0.09);
+    }
+
     .hand-sec-title {
       font-family: 'LXGW WenKai TC', serif;
       font-weight: 700;
-      color: #2D4B3B;
-      font-size: 14.5px;
-      line-height: 1.3;
+      font-size: 13.5px;
+      color: #2c4a3b;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 5px;
-      padding-bottom: 4px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='6' viewBox='0 0 40 6'%3E%3Cpath d='M0,3 Q5,0.5 10,3 T20,3 T30,3 T40,3' fill='none' stroke='%23D8A23C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
-      background-repeat: repeat-x;
-      background-position: bottom left;
+      gap: 5px;
+      background: linear-gradient(transparent 58%, rgba(213, 161, 61, 0.34) 58%);
+      padding: 0 4px 1px 2px;
     }
 
-    /* Safe-zone calibrated editorial body text (12.2px-12.8px, lh 1.48-1.52) */
-    .hand-body {
-      font-family: 'Klee One', 'LXGW WenKai TC', serif;
-      font-size: 12.2px;
-      line-height: 1.5;
-      color: #362F28;
-      text-align: justify;
-      margin: 0;
-    }
-
-    .hand-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4.5px;
-    }
-
-    .hand-list li {
+    .illus-frame {
       position: relative;
-      padding-left: 15px;
-      font-family: 'Klee One', 'LXGW WenKai TC', serif;
-      font-size: 12px;
-      line-height: 1.48;
-      color: #362F28;
-      text-align: justify;
+      border-radius: 22px 18px 24px 16px / 18px 22px 16px 20px;
+      border: 1.5px solid rgba(45, 41, 36, 0.55);
+      overflow: hidden;
+      background: #f5efe1;
+      box-shadow: 0 3px 10px rgba(45, 41, 36, 0.09);
     }
 
-    .hand-list li::before {
-      content: '✿';
-      position: absolute;
-      left: 0;
-      top: 1px;
-      font-size: 10px;
-      color: #C98E2E;
-    }
-
-    .hand-list li strong {
-      font-family: 'LXGW WenKai TC', serif;
-      font-weight: 700;
-      color: #2D4B3B;
-    }
-
-    /* Top page crown pill */
-    .page-crown {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'LXGW WenKai TC', serif;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      color: #7A5B41;
-      background: rgba(216, 162, 60, 0.15);
-      border: 1px dashed rgba(122, 91, 65, 0.45);
-      border-radius: 9999px;
-      padding: 2px 12px;
-    }
-
-    /* Page transition animation */
+    /* Smooth entry animation */
     @keyframes pageFloatIn {
       from {
         opacity: 0;
@@ -354,8 +281,32 @@
         transform: translateY(0) scale(1);
       }
     }
+
     .animate-page-in {
       animation: pageFloatIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Crisp Real QR Code Container */
+    .qr-canvas-box {
+      width: 66px;
+      height: 66px;
+      padding: 4px;
+      background: #ffffff;
+      border: 1.4px dashed rgba(49, 43, 36, 0.55);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      box-shadow: 0 2px 6px rgba(45, 75, 59, 0.1);
+    }
+
+    .qr-canvas-box img,
+    .qr-canvas-box canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      image-rendering: pixelated;
     }
 
     /* =====================================================================
@@ -364,1567 +315,1498 @@
     @media print {
       @page {
         size: A4 landscape;
-        margin: 6mm;
+        margin: 8mm;
       }
+
       body {
-        background: #FBF7EE !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
+
       .no-print {
         display: none !important;
       }
+
       #single-view {
         display: none !important;
       }
+
       #overview-view {
         display: block !important;
         padding: 0 !important;
         max-width: 100% !important;
       }
-      .brochure-row {
+
+      .print-row {
         display: grid !important;
         grid-template-columns: repeat(4, 1fr) !important;
         gap: 6px !important;
         page-break-after: always;
         break-after: page;
-        padding: 2mm 0 !important;
       }
-      .brochure-row:last-child {
+
+      .print-row:last-child {
         page-break-after: auto;
         break-after: auto;
       }
-      .rice-card-wrap {
-        filter: none !important;
-        transform: none !important;
-      }
-      .hover-hint {
+
+      .fold-seam {
         display: none !important;
       }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-gold/30 selection:text-pine">
 
-  <!-- =========================================================================
-       GLOBAL SVG DEFS:
-       1. Plump Short-Grain Taiwan Fuli Rice ClipPath (540 x 780)
-       2. Authentic Watercolor Edge & Hand-Inked Pen Filters
-       3. Reusable Cross-Hatching & Stippling Patterns
-       ========================================================================= -->
+<body class="antialiased selection:bg-gold/30 selection:text-ink">
+  <!-- =======================================================================
+       GLOBAL SHARED SVG DEFS (Plump Taiwan Fuli Rice Grain ClipPath & Filters)
+       ======================================================================= -->
   <svg width="0" height="0" class="absolute pointer-events-none" aria-hidden="true">
     <defs>
-      <!-- Plump, wide-shouldered Taiwan Fuli short-grain rice silhouette (540 x 780) -->
+      <!-- Plump Taiwan Fuli rice grain silhouette (540 x 780) with fuller safe shoulders -->
       <clipPath id="fuli-rice-clip" clipPathUnits="userSpaceOnUse">
-        <path d="M 270,14
-                 C 350,14 422,52 468,128
-                 C 506,192 524,282 524,390
-                 C 524,498 506,588 468,652
-                 C 422,728 350,766 270,766
-                 C 190,766 118,728 72,652
-                 C 34,588 16,498 16,390
-                 C 16,282 34,192 72,128
-                 C 118,52 190,14 270,14 Z" />
+        <path
+          d="M 270 14
+             C 350 14, 415 48, 456 122
+             C 502 204, 526 300, 526 402
+             C 526 520, 496 632, 438 702
+             C 392 752, 336 768, 270 768
+             C 204 768, 148 752, 102 702
+             C 44 632, 14 520, 14 402
+             C 14 300, 38 204, 84 122
+             C 125 48, 190 14, 270 14 Z"
+        />
       </clipPath>
 
-      <!-- Subtle Watercolor Edge Bleed Filter -->
-      <filter id="wc-wash" x="-6%" y="-6%" width="112%" height="112%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" result="noise" seed="7"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+      <!-- Watercolor organic edge displacement filter -->
+      <filter id="wc-soft" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.2" xChannelSelector="R" yChannelSelector="G" />
       </filter>
 
-      <!-- Subtle Hand-Inked Pen Line Wobble -->
-      <filter id="ink-wobble" x="-4%" y="-4%" width="108%" height="108%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="2" result="noise" seed="3"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+      <!-- Subtle hand-drawn ink wobble filter -->
+      <filter id="ink-wobble" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
       </filter>
 
-      <!-- Cross-Hatching Pattern for Mountain Ridges & Canyon Rock Shading -->
-      <pattern id="hatch-dark" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-        <line x1="0" y1="0" x2="0" y2="7" stroke="#2D4B3B" stroke-width="0.75" opacity="0.28"/>
+      <!-- Reusable cross-hatch pattern for mountains & cliffs -->
+      <pattern id="hatch-ink" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="#3b332b" stroke-width="0.9" opacity="0.28" />
       </pattern>
 
-      <pattern id="hatch-rock" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-        <line x1="0" y1="0" x2="0" y2="8" stroke="#3B342C" stroke-width="0.8" opacity="0.3"/>
-        <line x1="0" y1="0" x2="8" y2="0" stroke="#3B342C" stroke-width="0.45" opacity="0.18"/>
-      </pattern>
-
-      <!-- Stippling / Fine Watercolor Grain Pattern -->
-      <pattern id="stipple-gold" width="10" height="10" patternUnits="userSpaceOnUse">
-        <circle cx="2" cy="3" r="0.8" fill="#7A5B41" opacity="0.28"/>
-        <circle cx="7" cy="7" r="0.65" fill="#B57B24" opacity="0.32"/>
-        <circle cx="8" cy="2" r="0.5" fill="#7A5B41" opacity="0.22"/>
+      <!-- Reusable stipple dot pattern for earth & rice texture -->
+      <pattern id="stipple-dots" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="3" r="0.8" fill="#6e5844" opacity="0.25" />
+        <circle cx="7" cy="8" r="0.7" fill="#6e5844" opacity="0.2" />
       </pattern>
     </defs>
   </svg>
 
-  <!-- Floating Desk Botanical Accents (Hand-drawn Rice Ears & Leaves) -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 no-print" aria-hidden="true">
-    <svg class="absolute -top-6 -left-8 w-64 h-64 opacity-25" viewBox="0 0 240 240" fill="none">
-      <path d="M18,224 Q82,140 180,46" stroke="#7A5B41" stroke-width="2" stroke-linecap="round"/>
-      <path d="M56,184 Q102,162 132,178" stroke="#5C8A60" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="124" cy="100" rx="12" ry="5" transform="rotate(-38 124 100)" fill="#D8A23C" stroke="#7A5B41" stroke-width="1.2"/>
-      <ellipse cx="144" cy="80" rx="12" ry="5" transform="rotate(-42 144 80)" fill="#E7C26B" stroke="#7A5B41" stroke-width="1.2"/>
-      <ellipse cx="164" cy="62" rx="11" ry="4.5" transform="rotate(-45 164 62)" fill="#D8A23C" stroke="#7A5B41" stroke-width="1.2"/>
-      <ellipse cx="106" cy="122" rx="12" ry="5" transform="rotate(-24 106 122)" fill="#E7C26B" stroke="#7A5B41" stroke-width="1.2"/>
-      <ellipse cx="148" cy="98" rx="11" ry="4.5" transform="rotate(-10 148 98)" fill="#D8A23C" stroke="#7A5B41" stroke-width="1.2"/>
-    </svg>
-    <svg class="absolute -bottom-8 -right-6 w-72 h-72 opacity-25" viewBox="0 0 260 260" fill="none">
-      <path d="M238,248 Q162,156 76,58" stroke="#5C8A60" stroke-width="2" stroke-linecap="round"/>
-      <path d="M196,204 Q148,210 116,188" stroke="#5C8A60" stroke-width="1.6" stroke-linecap="round"/>
-      <ellipse cx="132" cy="122" rx="12" ry="5" transform="rotate(42 132 122)" fill="#D8A23C" stroke="#7A5B41" stroke-width="1.2"/>
-      <ellipse cx="114" cy="100" rx="12" ry="5" transform="rotate(44 114 100)" fill="#E7C26B" stroke="#7A5B41" stroke-width="1.2"/>
-      <ellipse cx="94" cy="78" rx="11" ry="4.5" transform="rotate(46 94 78)" fill="#D8A23C" stroke="#7A5B41" stroke-width="1.2"/>
-      <ellipse cx="148" cy="144" rx="12" ry="5" transform="rotate(34 148 144)" fill="#E7C26B" stroke="#7A5B41" stroke-width="1.2"/>
-    </svg>
-  </div>
-
-  <!-- =========================================================================
-       TOP WARM JOURNAL TOOLBAR
-       ========================================================================= -->
-  <header class="sticky top-0 z-40 no-print bg-paper/92 backdrop-blur-md border-b border-earth/20 shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <!-- =======================================================================
+       STICKY NAVIGATION & CONTROLS BAR
+       ======================================================================= -->
+  <header class="no-print sticky top-0 z-50 bg-paper/90 backdrop-blur-md border-b border-earth/20 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-paperWarm border border-earth/30 flex items-center justify-center shrink-0 shadow-inner">
-          <svg class="w-6 h-7" viewBox="0 0 28 38" fill="none">
-            <path d="M14,2 C21,2 26,10 26,19 C26,28 21,36 14,36 C7,36 2,28 2,19 C2,10 7,2 14,2 Z" fill="#FBF7EE" stroke="#2D4B3B" stroke-width="1.8"/>
-            <path d="M14,8 C17,12 17.5,18 16.5,26" stroke="#D8A23C" stroke-width="1.6" stroke-linecap="round"/>
+      <div class="flex items-center gap-2.5">
+        <div
+          class="w-9 h-9 rounded-full bg-pine/10 border border-pine/30 flex items-center justify-center shadow-inner"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 36 36" class="w-6 h-6">
+            <path
+              d="M18 4 C24 4, 29 12, 29 19 C29 27, 24 32, 18 32 C12 32, 7 27, 7 19 C7 12, 12 4, 18 4 Z"
+              fill="#fbf7ee"
+              stroke="#2c4a3b"
+              stroke-width="2"
+            />
+            <path d="M18 10 Q15 18 18 26" fill="none" stroke="#d5a13d" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="21" cy="14" r="1.4" fill="#5e8458" />
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-wenkai font-bold text-pine text-base sm:text-lg leading-tight tracking-wide">
-              富里文化生態地景導覽手冊
-            </h1>
-            <span class="red-stamp text-[10px] px-1.5 py-0.5 hidden sm:inline-flex">富里</span>
-          </div>
-          <p class="font-klee text-xs text-earth/90 tracking-wider">
-            縱谷米鄉的土地吟唱｜日系水彩速寫 × 富麗米粒八頁摺頁
+          <h1 class="font-wenkai font-bold text-sm sm:text-base text-pine leading-tight">
+            富里文化生態地景導覽手冊
+          </h1>
+          <p class="font-klee text-[11px] text-earth/85 leading-tight">
+            縱谷米鄉的土地吟唱｜手繪水彩米粒摺頁（共 8 頁）
           </p>
         </div>
       </div>
 
-      <!-- Mode Switcher & Print -->
-      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-        <div class="inline-flex rounded-full bg-desk/95 p-1 border border-earth/25 shadow-inner" role="tablist">
+      <!-- Mode Switch & Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-full bg-paperwarm p-1 border border-earth/25 shadow-inner">
           <button
-            id="btn-overview"
-            onclick="setViewMode('overview')"
-            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-pine text-paper shadow-sm"
-            role="tab"
-            aria-selected="true"
+            id="btn-mode-overview"
+            type="button"
+            class="px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all bg-pine text-paper shadow-sm"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="7" height="7" rx="2"/>
-              <rect x="14" y="4" width="7" height="7" rx="2"/>
-              <rect x="3" y="13" width="7" height="7" rx="2"/>
-              <rect x="14" y="13" width="7" height="7" rx="2"/>
-            </svg>
-            <span>摺頁總覽（4×2）</span>
+            摺頁總覽（8頁）
           </button>
           <button
-            id="btn-single"
-            onclick="setViewMode('single')"
-            class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-earth hover:text-pine"
-            role="tab"
-            aria-selected="false"
+            id="btn-mode-single"
+            type="button"
+            class="px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all text-earth hover:text-pine"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 3C16.8 3 20 7.5 20 12C20 16.5 16.8 21 12 21C7.2 21 4 16.5 4 12C4 7.5 7.2 3 12 3Z"/>
-              <path d="M12 8v8M9 12h6"/>
-            </svg>
-            <span>單頁細覽</span>
+            單頁細覽
           </button>
         </div>
 
         <button
-          onclick="handlePrint()"
-          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-paper hover:bg-gold/15 text-pine border border-earth/30 shadow-sm transition-all flex items-center gap-1.5"
-          title="列印或另存為 PDF 手冊"
+          id="btn-print"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-ochre hover:bg-ochre/90 text-paper font-wenkai text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95"
+          title="列印或另存為橫式 PDF 摺頁"
         >
-          <svg class="w-4 h-4 text-earth" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 6 2 18 2 18 9"/>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
-            <rect x="6" y="14" width="12" height="8"/>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z"
+            />
           </svg>
-          <span class="hidden sm:inline">列印 / 另存 PDF</span>
-          <span class="sm:hidden">列印</span>
+          <span>列印 / 另存 PDF</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- =========================================================================
-       MAIN WORKSPACE
-       ========================================================================= -->
-  <main class="relative z-10 max-w-[1480px] mx-auto px-3 sm:px-6 py-6 sm:py-8">
-
-    <!-- =========================================================
-         MODE 1: 8-PAGE ACCORDION OVERVIEW (4×2 展開)
-         ========================================================= -->
+  <!-- =======================================================================
+       MAIN CONTENT AREA
+       ======================================================================= -->
+  <main class="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 sm:py-8">
+    <!-- ==================== VIEW 1: 4x2 ACCORDION OVERVIEW ==================== -->
     <section id="overview-view" class="space-y-8">
-      <div class="text-center max-w-2xl mx-auto no-print">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-paper/85 border border-gold/45 text-xs text-earth shadow-sm">
+      <!-- Friendly Hint Banner -->
+      <div class="no-print text-center max-w-2xl mx-auto">
+        <p class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-paper/85 border border-earth/20 text-xs sm:text-sm text-earth shadow-sm">
           <span class="w-2 h-2 rounded-full bg-terrace"></span>
-          <span>點擊任一顆富麗米粒即可放大細覽水彩筆觸；支援鍵盤方向鍵、手機滑動翻頁與 80%–120% 縮放</span>
-        </div>
+          <span>點擊任一顆「富麗米粒」即可放大細覽水彩筆觸與文字內容</span>
+        </p>
       </div>
 
-      <!-- Row 1: Pages 1 to 4 -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between px-2 no-print">
-          <span class="font-wenkai text-xs sm:text-sm font-bold text-pine/90 tracking-widest">
-            第一摺面展開｜頁 1 — 頁 4（封面・里山精神・生命之水・生態復育）
+      <!-- Front Side Row (Pages 1 - 4) -->
+      <div>
+        <div class="no-print flex items-center gap-3 mb-3 px-1">
+          <span class="px-3 py-0.5 rounded-full bg-pine/10 border border-pine/25 font-wenkai text-xs font-bold text-pine">
+            正面展開｜頁 1 ～ 頁 4
           </span>
-          <span class="hidden md:inline text-xs text-earth/75">── 虛線為手作摺頁折痕 ──</span>
+          <div class="flex-1 border-b border-dashed border-earth/30"></div>
+          <span class="font-caveat text-sm text-earth/75">Front Fold · Rice Grains 01-04</span>
         </div>
-        <div id="overview-row-1" class="brochure-row grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-5 items-start"></div>
+        <div
+          id="overview-row-1"
+          class="print-row grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-4 items-start"
+        ></div>
       </div>
 
-      <!-- Hand-drawn Rice Ear Divider -->
-      <div class="flex items-center justify-center gap-4 py-1 no-print opacity-80">
-        <div class="h-px flex-1 max-w-[200px] bg-gradient-to-r from-transparent via-earth/35 to-earth/35"></div>
-        <svg class="w-32 h-7" viewBox="0 0 130 28" fill="none">
-          <path d="M8,15 Q65,10 122,15" stroke="#7A5B41" stroke-width="1.4" stroke-linecap="round"/>
-          <ellipse cx="44" cy="11" rx="6.5" ry="2.8" transform="rotate(-18 44 11)" fill="#D8A23C" stroke="#7A5B41" stroke-width="1"/>
-          <ellipse cx="58" cy="10" rx="6.5" ry="2.8" transform="rotate(-8 58 10)" fill="#E9C774" stroke="#7A5B41" stroke-width="1"/>
-          <ellipse cx="72" cy="10" rx="6.5" ry="2.8" transform="rotate(8 72 10)" fill="#D8A23C" stroke="#7A5B41" stroke-width="1"/>
-          <ellipse cx="86" cy="11" rx="6.5" ry="2.8" transform="rotate(18 86 11)" fill="#E9C774" stroke="#7A5B41" stroke-width="1"/>
-        </svg>
-        <div class="h-px flex-1 max-w-[200px] bg-gradient-to-l from-transparent via-earth/35 to-earth/35"></div>
-      </div>
-
-      <!-- Row 2: Pages 5 to 8 -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between px-2 no-print">
-          <span class="font-wenkai text-xs sm:text-sm font-bold text-pine/90 tracking-widest">
-            第二摺面展開｜頁 5 — 頁 8（山風佐香・土地之聲・導覽路線・綠色旅人封底）
+      <!-- Back Side Row (Pages 5 - 8) -->
+      <div>
+        <div class="no-print flex items-center gap-3 mb-3 px-1">
+          <span class="px-3 py-0.5 rounded-full bg-ochre/10 border border-ochre/30 font-wenkai text-xs font-bold text-ochre">
+            背面展開｜頁 5 ～ 頁 8
           </span>
-          <span class="hidden md:inline text-xs text-earth/75">── 花蓮縣富里鄉農會 監製 ──</span>
+          <div class="flex-1 border-b border-dashed border-earth/30"></div>
+          <span class="font-caveat text-sm text-earth/75">Back Fold · Rice Grains 05-08</span>
         </div>
-        <div id="overview-row-2" class="brochure-row grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-5 items-start"></div>
+        <div
+          id="overview-row-2"
+          class="print-row grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-4 items-start"
+        ></div>
       </div>
     </section>
 
-    <!-- =========================================================
-         MODE 2: SINGLE-PAGE DETAIL READER (細覽 + 80/100/120% 縮放)
-         ========================================================= -->
-    <section id="single-view" class="hidden max-w-5xl mx-auto">
-      <!-- Reader Top Controls -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 px-2">
+    <!-- ==================== VIEW 2: SINGLE PAGE READER ==================== -->
+    <section id="single-view" class="hidden max-w-4xl mx-auto">
+      <!-- Top Controls: Page Counter + Zoom Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-2">
         <button
-          onclick="setViewMode('overview')"
-          class="inline-flex items-center gap-1.5 text-xs sm:text-sm text-earth hover:text-pine font-bold px-3.5 py-1.5 rounded-full bg-paper/90 border border-earth/25 shadow-sm transition-colors"
+          id="btn-back-overview"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-paper border border-earth/25 text-xs sm:text-sm font-wenkai font-bold text-earth hover:text-pine hover:border-pine/40 transition-all shadow-sm"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
-          <span>返回 4×2 總覽</span>
+          <span>← 返回 8 頁總覽</span>
         </button>
 
-        <div class="text-center">
-          <span id="single-page-label" class="font-wenkai font-bold text-pine text-sm sm:text-base">
-            頁 1｜封面：縱谷南端的米鄉之境
-          </span>
-        </div>
-
-        <!-- Zoom Controls (80% / 100% / 120%) + Page Counter -->
         <div class="flex items-center gap-2">
-          <div class="inline-flex items-center rounded-full bg-paper/90 border border-earth/25 p-0.5 shadow-sm" aria-label="縮放比例">
-            <button onclick="setZoomLevel(80)" id="zoom-80" class="zoom-btn px-2.5 py-1 rounded-full text-xs font-bold text-earth hover:text-pine transition-all">80%</button>
-            <button onclick="setZoomLevel(100)" id="zoom-100" class="zoom-btn px-2.5 py-1 rounded-full text-xs font-bold bg-pine text-paper shadow-sm transition-all">100%</button>
-            <button onclick="setZoomLevel(120)" id="zoom-120" class="zoom-btn px-2.5 py-1 rounded-full text-xs font-bold text-earth hover:text-pine transition-all">120%</button>
-          </div>
-          <div class="inline-flex items-center gap-1 bg-paper/90 border border-earth/25 rounded-full px-3 py-1 text-xs text-earth">
-            <strong id="single-page-counter" class="text-pine font-caveat text-base leading-none">1 / 8</strong>
+          <span class="text-xs text-earth/80 font-wenkai hidden sm:inline">檢視比例：</span>
+          <div class="inline-flex rounded-full bg-paper p-0.5 border border-earth/25 shadow-sm">
+            <button
+              type="button"
+              data-zoom="0.8"
+              class="zoom-btn px-2.5 py-1 rounded-full text-xs font-bold font-klee text-earth hover:text-pine transition-all"
+            >
+              80%
+            </button>
+            <button
+              type="button"
+              data-zoom="1"
+              class="zoom-btn px-2.5 py-1 rounded-full text-xs font-bold font-klee bg-pine text-paper shadow-sm transition-all"
+            >
+              100%
+            </button>
+            <button
+              type="button"
+              data-zoom="1.2"
+              class="zoom-btn px-2.5 py-1 rounded-full text-xs font-bold font-klee text-earth hover:text-pine transition-all"
+            >
+              120%
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Reader Stage -->
-      <div class="relative flex items-center justify-center gap-2 sm:gap-6">
+      <!-- Stage with Prev / Grain / Next -->
+      <div class="flex items-center justify-center gap-2 sm:gap-5">
         <button
-          id="btn-prev-desktop"
-          onclick="navigatePage(-1)"
-          class="hidden sm:flex w-12 h-12 rounded-full bg-paper/95 border border-earth/30 text-pine hover:bg-pine hover:text-paper shadow-md items-center justify-center transition-all shrink-0 disabled:opacity-35 disabled:pointer-events-none"
+          id="btn-prev-page"
+          type="button"
           aria-label="上一頁"
+          class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-paper/95 border border-earth/30 shadow-md flex items-center justify-center text-pine hover:bg-pine hover:text-paper transition-all active:scale-95"
         >
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polyline points="15 18 9 12 15 6"/>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
-        <!-- Dynamic Width Container controlled by Zoom Level -->
-        <div id="single-grain-container" class="w-full mx-auto transition-all duration-300" style="max-width: 540px;"></div>
-
-        <button
-          id="btn-next-desktop"
-          onclick="navigatePage(1)"
-          class="hidden sm:flex w-12 h-12 rounded-full bg-paper/95 border border-earth/30 text-pine hover:bg-pine hover:text-paper shadow-md items-center justify-center transition-all shrink-0 disabled:opacity-35 disabled:pointer-events-none"
-          aria-label="下一頁"
+        <!-- Dynamic Grain Container -->
+        <div
+          id="single-grain-stage"
+          class="flex-1 flex justify-center overflow-x-auto py-2"
         >
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Mobile Buttons & 8-Page Pill Navigation -->
-      <div class="mt-6 flex flex-col items-center gap-4">
-        <div class="flex sm:hidden items-center gap-4">
-          <button
-            id="btn-prev-mobile"
-            onclick="navigatePage(-1)"
-            class="px-5 py-2.5 rounded-full bg-paper border border-earth/30 text-pine font-bold text-sm shadow-sm active:scale-95 transition-all disabled:opacity-40"
-          >
-            ← 上一頁
-          </button>
-          <button
-            id="btn-next-mobile"
-            onclick="navigatePage(1)"
-            class="px-5 py-2.5 rounded-full bg-pine text-paper font-bold text-sm shadow-sm active:scale-95 transition-all disabled:opacity-40"
-          >
-            下一頁 →
-          </button>
+          <div id="single-grain-container" class="w-full max-w-[540px] transition-all duration-300"></div>
         </div>
 
-        <div id="page-indicators" class="flex flex-wrap items-center justify-center gap-2 bg-paper/90 px-4 py-2.5 rounded-full border border-earth/25 shadow-sm"></div>
-        <p class="text-xs text-earth/80">提示：支援鍵盤左右鍵（← / →）、Esc 返回總覽，以及手機左右滑動翻頁</p>
+        <button
+          id="btn-next-page"
+          type="button"
+          aria-label="下一頁"
+          class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-paper/95 border border-earth/30 shadow-md flex items-center justify-center text-pine hover:bg-pine hover:text-paper transition-all active:scale-95"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
       </div>
+
+      <!-- Page Pill Indicators -->
+      <div id="page-indicators" class="mt-5 flex flex-wrap justify-center gap-1.5 sm:gap-2 px-2"></div>
+
+      <p class="mt-3 text-center text-xs text-earth/75 font-klee">
+        提示：可使用鍵盤「← / →」方向鍵或手機左右滑動翻頁
+      </p>
     </section>
   </main>
 
-  <!-- Warm Handmade Toast Message Box -->
-  <div
-    id="toast-box"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-pine text-paper text-xs sm:text-sm shadow-xl border border-gold/50 opacity-0 pointer-events-none transition-all duration-300 translate-y-3"
-    role="status"
-    aria-live="polite"
-  ></div>
+  <!-- =======================================================================
+       FOOTER
+       ======================================================================= -->
+  <footer class="no-print py-5 text-center text-xs text-earth/75 border-t border-earth/15 mt-6">
+    <p class="font-wenkai">
+      花蓮縣富里鄉農會 監製出版｜富里文化生態地景導覽手冊・縱谷米鄉的土地吟唱
+    </p>
+  </footer>
 
-  <!-- =========================================================================
-       JAVASCRIPT: 8-PAGE BESPOKE WATERCOLOR ARTWORK, SAFE-ZONE LAYOUT & ENGINE
-       ========================================================================= -->
+  <!-- =======================================================================
+       APPLICATION DATA & LOGIC
+       ======================================================================= -->
   <script>
     /**
-     * Hand-inked double rice-grain border overlay (540 x 780)
-     */
-    function getRiceGrainFrameSVG() {
-      return `
-        <svg class="rice-grain-frame" viewBox="0 0 540 780" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Outer hand-inked charcoal contour with gentle pen wobble -->
-          <path d="M 270,14
-                   C 350,14 422,52 468,128
-                   C 506,192 524,282 524,390
-                   C 524,498 506,588 468,652
-                   C 422,728 350,766 270,766
-                   C 190,766 118,728 72,652
-                   C 34,588 16,498 16,390
-                   C 16,282 34,192 72,128
-                   C 118,52 190,14 270,14 Z"
-                stroke="#312B24" stroke-width="2.2" stroke-linecap="round" opacity="0.82" filter="url(#ink-wobble)"/>
-          <!-- Inner delicate sepia sketchbook line -->
-          <path d="M 270,22
-                   C 346,22 415,59 460,133
-                   C 497,196 515,284 515,390
-                   C 515,496 497,584 460,647
-                   C 415,721 346,758 270,758
-                   C 194,758 125,721 80,647
-                   C 43,584 25,496 25,390
-                   C 25,284 43,196 80,133
-                   C 125,59 194,22 270,22 Z"
-                stroke="#7A5B41" stroke-width="0.95" stroke-dasharray="8 4 18 4" opacity="0.45"/>
-        </svg>
-      `;
-    }
-
-    /**
-     * Hand-drawn ink-framed QR Code SVG generator
-     */
-    function makeHandDrawnQR(seed, accentColor) {
-      const cells = [];
-      for (let r = 0; r < 9; r++) {
-        for (let c = 0; c < 9; c++) {
-          const inTL = r < 3 && c < 3;
-          const inTR = r < 3 && c > 5;
-          const inBL = r > 5 && c < 3;
-          if (inTL || inTR || inBL) continue;
-          const h = (r * 13 + c * 7 + seed * 19) % 11;
-          if (h < 5) {
-            cells.push(`<rect x="${12 + c * 6}" y="${12 + r * 6}" width="4.6" height="4.6" rx="1.1" fill="#312B24" opacity="0.86"/>`);
-          }
-        }
-      }
-      return `
-        <svg viewBox="0 0 78 78" class="w-[62px] h-[62px] mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="3" y="3" width="72" height="72" rx="12" fill="#FBF7EE" stroke="#312B24" stroke-width="1.5" stroke-dasharray="4 2"/>
-          <rect x="6.5" y="6.5" width="65" height="65" rx="9" fill="#FFFFFF" stroke="${accentColor}" stroke-width="0.9" opacity="0.75"/>
-          <rect x="11" y="11" width="17" height="17" rx="3.5" stroke="#312B24" stroke-width="2" fill="none"/>
-          <rect x="15.5" y="15.5" width="8" height="8" rx="1.5" fill="${accentColor}"/>
-          <rect x="50" y="11" width="17" height="17" rx="3.5" stroke="#312B24" stroke-width="2" fill="none"/>
-          <rect x="54.5" y="15.5" width="8" height="8" rx="1.5" fill="#312B24"/>
-          <rect x="11" y="50" width="17" height="17" rx="3.5" stroke="#312B24" stroke-width="2" fill="none"/>
-          <rect x="15.5" y="54.5" width="8" height="8" rx="1.5" fill="#312B24"/>
-          ${cells.join('')}
-        </svg>
-      `;
-    }
-
-    /**
-     * All 8 Pages: Verbatim Chinese Content + High-Detail Watercolor/Ink SVG Artwork
-     * Strict Safe-Zone Geometry inside 540 x 780 plump Fuli rice grain
+     * All 8 brochure pages with handcrafted watercolor + ink SVG illustrations
+     * and mathematically verified safe-zone widths matching the 540x780 rice grain curve:
+     *   y = 48..70   -> max width 190px
+     *   y = 70..125  -> max width 250px
+     *   y = 135..185 -> max width 368px (with rounded top corners)
+     *   y = 185..560 -> max width 412px
+     *   y = 560..660 -> max width 340px
+     *   y = 660..700 -> max width 270px
+     *   y = 700..735 -> max width 200px
      */
     const BROCHURE_PAGES = [
-      // =========================================================================
-      // PAGE 1｜封面：縱谷南端的米鄉之境
-      // =========================================================================
+      /* =====================================================================
+         PAGE 1: COVER — 縱谷南端的米鄉之境
+         ===================================================================== */
       {
         id: 1,
         shortTitle: '封面',
-        fullTitle: '頁 1｜封面：縱谷南端的米鄉之境',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[42px] pb-[48px] px-[48px] relative z-10 justify-between">
-            <!-- Top Crown & Carved Vermilion Stamp -->
-            <div class="text-center max-w-[330px] mx-auto">
-              <div class="flex items-center justify-center gap-2 mb-2">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">01</span> 頁 1｜封面</span>
-                <span class="red-stamp text-[10.5px] px-1.5 py-0.5">富里</span>
-              </div>
-              <p class="font-klee text-[12px] tracking-[0.22em] text-earth/90 mb-1">
-                縱谷南端的米鄉之境
-              </p>
-              <h1 class="font-wenkai font-bold text-[23.5px] text-pine leading-[1.32] tracking-wide">
-                縱谷南端的土地之音：<br/>富里鄉文化生態漫遊
-              </h1>
-              <div class="inline-block mt-2 px-3.5 py-1 rounded-full bg-gold/15 border border-gold/45">
-                <p class="font-klee text-[12px] font-bold text-earth leading-snug">
-                  從吉拉米代的天空梯田到水圳百年回響
-                </p>
-              </div>
-            </div>
-
-            <!-- High-Detail Watercolor SVG: Misty Coastal Range, Golden Rice Waves, Green Terraces & Fuli Farmers' Assoc. Landmark -->
-            <div class="relative w-full my-2">
-              <div class="washi-tape washi-gold w-20 -top-2 left-10 -rotate-4"></div>
-              <div class="washi-tape washi-green w-16 -bottom-1.5 right-10 rotate-3"></div>
-              <svg viewBox="0 0 444 358" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="c1-sky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#DCEBF0"/>
-                    <stop offset="55%" stop-color="#F6F1E2"/>
-                    <stop offset="100%" stop-color="#FAF3DE"/>
-                  </linearGradient>
-                  <linearGradient id="c1-mtn-far" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#6A92A6"/>
-                    <stop offset="100%" stop-color="#4A707D"/>
-                  </linearGradient>
-                  <linearGradient id="c1-mtn-mid" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#588265"/>
-                    <stop offset="100%" stop-color="#355B46"/>
-                  </linearGradient>
-                  <linearGradient id="c1-gold" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#F2CF6D"/>
-                    <stop offset="55%" stop-color="#DFA53A"/>
-                    <stop offset="100%" stop-color="#C68726"/>
-                  </linearGradient>
-                  <clipPath id="c1-blob">
-                    <path d="M24,22 Q132,4 228,12 Q336,4 422,22 Q442,176 428,334 Q326,354 222,346 Q116,356 20,334 Q4,176 24,22 Z"/>
-                  </clipPath>
-                </defs>
-                <g clip-path="url(#c1-blob)">
-                  <!-- Morning Mist Sky -->
-                  <rect x="0" y="0" width="444" height="358" fill="url(#c1-sky)"/>
-                  <circle cx="338" cy="64" r="34" fill="#FFF7DC" opacity="0.88" filter="url(#wc-wash)"/>
-                  <circle cx="338" cy="64" r="20" fill="#FFFDF5" opacity="0.95"/>
-
-                  <!-- Soaring Valley Birds -->
-                  <g stroke="#312B24" stroke-width="1.3" stroke-linecap="round" opacity="0.72">
-                    <path d="M84,68 Q90,61 96,67 Q102,61 108,68"/>
-                    <path d="M120,52 Q125,47 130,52 Q135,47 140,52"/>
-                    <path d="M276,84 Q281,79 286,84 Q291,79 296,84"/>
-                  </g>
-
-                  <!-- Far Steaming Coastal Mountain Range Folds (海岸山脈褶皺) -->
-                  <path d="M-8,156 Q68,84 148,122 Q232,68 318,112 Q382,78 452,126 L452,216 L-8,216 Z"
-                        fill="url(#c1-mtn-far)" opacity="0.82"/>
-                  <path d="M-8,156 Q68,84 148,122 Q232,68 318,112 Q382,78 452,126 L452,216 L-8,216 Z"
-                        fill="url(#hatch-dark)"/>
-                  <!-- Mid Lush Forested Ridges -->
-                  <path d="M-8,186 Q92,126 198,164 Q296,118 452,168 L452,248 L-8,248 Z"
-                        fill="url(#c1-mtn-mid)" opacity="0.9" stroke="#2D4B3B" stroke-width="1.2"/>
-                  <!-- Morning Valley Mist Ribbons -->
-                  <path d="M14,158 Q128,136 244,154 Q346,166 432,146"
-                        stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" opacity="0.72" filter="url(#wc-wash)"/>
-                  <path d="M42,192 Q168,176 292,194 Q374,204 428,186"
-                        stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" opacity="0.62" filter="url(#wc-wash)"/>
-
-                  <!-- Layered Emerald Green Terraces (青綠梯田) -->
-                  <path d="M-8,224 Q112,194 238,218 Q352,238 452,212 L452,358 L-8,358 Z"
-                        fill="#6F9F6D" stroke="#2D4B3B" stroke-width="1.2"/>
-                  <path d="M-8,246 Q128,218 254,242 Q364,260 452,238" stroke="#3B6144" stroke-width="1.4" opacity="0.65"/>
-                  <path d="M-8,268 Q138,242 270,264 Q372,278 452,258" stroke="#3B6144" stroke-width="1.3" opacity="0.6"/>
-
-                  <!-- Golden Rice Waves Sweeping Across Valley (金黃稻浪) -->
-                  <path d="M-8,274 Q116,246 246,276 Q354,296 452,268 L452,358 L-8,358 Z"
-                        fill="url(#c1-gold)" stroke="#7A5B41" stroke-width="1.3"/>
-                  <path d="M-8,274 Q116,246 246,276 Q354,296 452,268 L452,358 L-8,358 Z"
-                        fill="url(#stipple-gold)"/>
-                  <path d="M14,302 Q132,282 252,304 Q358,320 436,296" stroke="#9C6A22" stroke-width="1.2" opacity="0.55"/>
-
-                  <!-- Classic Fuli Farmers' Association Landmark Building (富里鄉農會經典地標) -->
-                  <g transform="translate(238, 256)">
-                    <!-- Soft ground shadow -->
-                    <ellipse cx="76" cy="70" rx="74" ry="12" fill="#7A5B41" opacity="0.22"/>
-                    <!-- Main Exhibition Hall Body -->
-                    <rect x="14" y="24" width="124" height="44" rx="4" fill="#FBF7EE" stroke="#312B24" stroke-width="1.5"/>
-                    <!-- Iconic Sloped Terracotta/Earth Roof -->
-                    <path d="M6,26 L76,2 L146,26 Z" fill="#B86B43" stroke="#312B24" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M22,22 L76,6 L130,22" stroke="#FBF7EE" stroke-width="1" opacity="0.55"/>
-                    <!-- Arched Windows & Entrance -->
-                    <rect x="64" y="42" width="24" height="26" rx="12" fill="#6A92A6" stroke="#312B24" stroke-width="1.3"/>
-                    <rect x="26" y="36" width="16" height="16" rx="2" fill="#D8E8EC" stroke="#312B24" stroke-width="1.2"/>
-                    <rect x="46" y="36" width="12" height="16" rx="2" fill="#D8E8EC" stroke="#312B24" stroke-width="1.2"/>
-                    <rect x="94" y="36" width="12" height="16" rx="2" fill="#D8E8EC" stroke="#312B24" stroke-width="1.2"/>
-                    <rect x="110" y="36" width="16" height="16" rx="2" fill="#D8E8EC" stroke="#312B24" stroke-width="1.2"/>
-                    <!-- Signboard -->
-                    <rect x="52" y="29" width="48" height="9" rx="2" fill="#2D4B3B"/>
-                    <text x="76" y="36" text-anchor="middle" font-size="6.8" font-weight="700" fill="#FBF7EE" font-family="LXGW WenKai TC">富里鄉農會</text>
-                  </g>
-
-                  <!-- Foreground Hand-Drawn Golden Rice Ears & Haystack -->
-                  <g transform="translate(34, 286)">
-                    <path d="M16,58 Q26,20 44,48 L56,58 Z" fill="#D8A23C" stroke="#312B24" stroke-width="1.3"/>
-                    <path d="M36,58 Q48,14 68,46 L80,58 Z" fill="#E6BE63" stroke="#312B24" stroke-width="1.3"/>
-                    <path d="M20,38 Q36,34 48,40 M42,34 Q56,30 68,36" stroke="#7A5B41" stroke-width="1.1"/>
-                  </g>
-                </g>
-                <path d="M24,22 Q132,4 228,12 Q336,4 422,22 Q442,176 428,334 Q326,354 222,346 Q116,356 20,334 Q4,176 24,22 Z"
-                      stroke="#312B24" stroke-width="1.5" opacity="0.75" filter="url(#ink-wobble)"/>
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[46px] pb-[44px] px-[32px]">
+            <!-- Soft Watercolor Wash Backdrop -->
+            <div class="absolute inset-0 pointer-events-none opacity-65">
+              <svg viewBox="0 0 540 780" class="w-full h-full">
+                <ellipse cx="270" cy="115" rx="170" ry="70" fill="#7c9aa6" opacity="0.16" filter="url(#wc-soft)" />
+                <ellipse cx="140" cy="430" rx="135" ry="120" fill="#8cae6e" opacity="0.14" filter="url(#wc-soft)" />
+                <ellipse cx="395" cy="590" rx="145" ry="110" fill="#d5a13d" opacity="0.16" filter="url(#wc-soft)" />
               </svg>
             </div>
 
-            <!-- Footer Credits inside Bottom Safe Zone -->
-            <div class="text-center max-w-[310px] mx-auto pt-1">
-              <div class="w-24 h-px bg-earth/35 mx-auto mb-2"></div>
-              <p class="font-wenkai font-bold text-[12px] text-pine tracking-wider">
-                花蓮縣富里鄉農會 監製出版
+            <!-- Top Label & Title (strictly inside top safe zone) -->
+            <div class="relative z-10 text-center w-[256px]">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-paper/90 border border-pine/25 shadow-sm mb-1.5">
+                <span class="font-caveat text-[11px] font-bold tracking-wider text-ochre">FULI · HUALIEN</span>
+                <span class="text-earth/40">|</span>
+                <span class="font-wenkai text-[10.5px] font-bold text-pine">頁 1 · 封面</span>
+              </div>
+              <h2 class="font-wenkai font-bold text-[22px] text-pine leading-[1.25] tracking-wide">
+                縱谷南端的土地之音
+              </h2>
+              <p class="font-wenkai font-bold text-[15px] text-ochre mt-1 tracking-wide">
+                富里鄉文化生態漫遊
               </p>
-              <p class="font-klee text-[11px] text-earth/90 tracking-widest mt-0.5">
-                永續生態・文化導覽專用
+              <p class="font-klee text-[11px] text-earth mt-1 leading-snug">
+                從吉拉米代的天空梯田到水圳百年回響
               </p>
+            </div>
+
+            <!-- Hero Watercolor & Ink Illustration -->
+            <div class="relative z-10 w-[374px] my-1">
+              <div class="washi-tape washi-gold w-20 -top-2 left-10 -rotate-3"></div>
+              <div class="washi-tape washi-green w-16 -bottom-2 right-12 rotate-2"></div>
+              <div class="illus-frame h-[400px]" style="border-radius: 34px 34px 28px 28px;">
+                <svg viewBox="0 0 408 388" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="p1-sky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#d8e6ea" />
+                      <stop offset="55%" stop-color="#f6efe0" />
+                      <stop offset="100%" stop-color="#fae9c8" />
+                    </linearGradient>
+                    <linearGradient id="p1-mtn1" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#577880" />
+                      <stop offset="100%" stop-color="#87a4a4" />
+                    </linearGradient>
+                    <linearGradient id="p1-mtn2" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#4e7459" />
+                      <stop offset="100%" stop-color="#8cb078" />
+                    </linearGradient>
+                    <linearGradient id="p1-gold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#efc55d" />
+                      <stop offset="100%" stop-color="#d29632" />
+                    </linearGradient>
+                  </defs>
+
+                  <rect width="408" height="388" fill="url(#p1-sky)" />
+                  <circle cx="318" cy="64" r="30" fill="#f7d58b" opacity="0.65" filter="url(#wc-soft)" />
+                  <circle cx="318" cy="64" r="19" fill="#fff4d4" opacity="0.85" />
+
+                  <path
+                    d="M-10 155 Q48 84 112 112 Q174 52 246 98 Q314 68 418 134 L418 220 L-10 220 Z"
+                    fill="url(#p1-mtn1)"
+                    filter="url(#wc-soft)"
+                  />
+                  <path
+                    d="M-10 155 Q48 84 112 112 Q174 52 246 98 Q314 68 418 134"
+                    fill="none"
+                    stroke="#364b50"
+                    stroke-width="1.3"
+                    opacity="0.7"
+                  />
+                  <path d="M112 112 L144 162 L90 165 Z" fill="url(#hatch-ink)" />
+                  <path d="M246 98 L286 156 L220 156 Z" fill="url(#hatch-ink)" />
+
+                  <path
+                    d="M-10 198 Q78 132 162 166 Q248 122 332 168 Q376 152 418 176 L418 265 L-10 265 Z"
+                    fill="url(#p1-mtn2)"
+                    filter="url(#wc-soft)"
+                  />
+                  <path
+                    d="M-10 198 Q78 132 162 166 Q248 122 332 168 Q376 152 418 176"
+                    fill="none"
+                    stroke="#2c4a3b"
+                    stroke-width="1.3"
+                    opacity="0.72"
+                  />
+
+                  <path
+                    d="M-15 178 Q88 158 186 180 T425 172 L425 204 Q305 216 196 196 T-15 208 Z"
+                    fill="#fbf7ee"
+                    opacity="0.7"
+                    filter="url(#wc-soft)"
+                  />
+                  <path
+                    d="M20 210 Q145 194 265 212 T420 206 L420 228 Q285 236 160 224 T20 232 Z"
+                    fill="#ffffff"
+                    opacity="0.58"
+                    filter="url(#wc-soft)"
+                  />
+
+                  <path d="M-10 232 Q120 212 248 238 T418 228 L418 388 L-10 388 Z" fill="#92b66e" />
+                  <path d="M-10 256 Q142 232 268 260 T418 252 L418 388 L-10 388 Z" fill="#b7c666" />
+                  <path d="M-10 282 Q132 256 266 286 T418 278 L418 388 L-10 388 Z" fill="url(#p1-gold)" />
+                  <path d="M-10 314 Q158 292 292 318 T418 308 L418 388 L-10 388 Z" fill="#e5b84b" />
+                  <path d="M-10 344 Q140 328 282 348 T418 338 L418 388 L-10 388 Z" fill="#89a861" />
+
+                  <g fill="none" stroke="#3c3429" stroke-width="1.2" opacity="0.72">
+                    <path d="M-10 232 Q120 212 248 238 T418 228" />
+                    <path d="M-10 256 Q142 232 268 260 T418 252" />
+                    <path d="M-10 282 Q132 256 266 286 T418 278" />
+                    <path d="M-10 314 Q158 292 292 318 T418 308" />
+                    <path d="M-10 344 Q140 328 282 348 T418 338" />
+                  </g>
+
+                  <path
+                    d="M174 226 Q130 254 168 282 Q210 310 154 344 Q130 362 146 388 L174 388 Q164 364 186 346 Q240 308 192 280 Q158 254 192 228 Z"
+                    fill="#a8ccd4"
+                    opacity="0.82"
+                    stroke="#4d747f"
+                    stroke-width="1"
+                  />
+
+                  <g transform="translate(242, 294)">
+                    <rect x="18" y="30" width="96" height="40" rx="3" fill="#f7efdf" stroke="#3b332b" stroke-width="1.4" />
+                    <path d="M10 32 L66 10 L122 32 Z" fill="#b86b43" stroke="#3b332b" stroke-width="1.4" />
+                    <rect x="30" y="42" width="16" height="16" rx="2" fill="#92b6c0" stroke="#3b332b" stroke-width="1.1" />
+                    <rect x="54" y="42" width="24" height="28" rx="2" fill="#8b6343" stroke="#3b332b" stroke-width="1.1" />
+                    <rect x="86" y="42" width="16" height="16" rx="2" fill="#92b6c0" stroke="#3b332b" stroke-width="1.1" />
+                    <text x="66" y="27" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff7e8" font-family="LXGW WenKai TC">富里農會</text>
+                  </g>
+
+                  <g transform="translate(36, 316)">
+                    <path d="M12 46 Q24 8 36 46 Z" fill="#e0b24c" stroke="#4a3c28" stroke-width="1.3" />
+                    <path d="M16 26 Q24 22 32 26" fill="none" stroke="#8b5e2d" stroke-width="1.5" />
+                    <path d="M44 50 Q56 14 68 50 Z" fill="#d59f39" stroke="#4a3c28" stroke-width="1.3" />
+                    <path d="M48 31 Q56 27 64 31" fill="none" stroke="#8b5e2d" stroke-width="1.5" />
+                  </g>
+
+                  <g fill="none" stroke="#2d2924" stroke-width="1.3" stroke-linecap="round">
+                    <path d="M98 112 Q105 106 112 112 Q119 106 126 112" />
+                    <path d="M138 96 Q143 91 148 96 Q153 91 158 96" />
+                  </g>
+
+                  <g transform="translate(18, 16)" stroke="#7a5b2b" stroke-width="1.2" fill="#e5b84b">
+                    <path d="M10 48 Q16 26 32 10" fill="none" stroke-width="1.4" />
+                    <ellipse cx="18" cy="30" rx="5" ry="2.4" transform="rotate(-35 18 30)" />
+                    <ellipse cx="25" cy="22" rx="5" ry="2.4" transform="rotate(-40 25 22)" />
+                    <ellipse cx="32" cy="14" rx="5" ry="2.4" transform="rotate(-45 32 14)" />
+                  </g>
+                </svg>
+
+                <div class="hand-seal absolute top-3 right-3">米鄉<br/>富里</div>
+              </div>
+            </div>
+
+            <!-- Footer Credits in Bottom Safe Zone -->
+            <div class="relative z-10 text-center w-[224px]">
+              <div class="inline-block w-full px-3 py-1.5 rounded-[14px_16px_14px_16px] bg-paper/90 border border-earth/25 shadow-sm">
+                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">
+                  花蓮縣富里鄉農會 監製出版
+                </p>
+                <p class="font-klee text-[10px] text-earth mt-0.5">
+                  永續生態・文化導覽專用
+                </p>
+              </div>
             </div>
           </div>
         `,
       },
 
-      // =========================================================================
-      // PAGE 2｜里山精神：吉拉米代與天空梯田
-      // =========================================================================
+      /* =====================================================================
+         PAGE 2: 里山精神 — 吉拉米代與天空梯田
+         ===================================================================== */
       {
         id: 2,
-        shortTitle: '里山精神',
-        fullTitle: '頁 2｜里山精神：吉拉米代與天空梯田',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[36px] pb-[44px] px-[46px] relative z-10">
-            <!-- Header -->
-            <div class="text-center max-w-[340px] mx-auto mb-2">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">02</span> 頁 2｜里山精神</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">里山</span>
+        shortTitle: '吉拉米代',
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[44px] pb-[44px] px-[32px]">
+            <!-- Header (2-line safe-zone title) -->
+            <div class="w-[244px] text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="font-caveat text-[11.5px] font-bold text-terrace">PAGE 02 · SATOYAMA</span>
+                <span class="hand-seal" style="width:22px;height:22px;font-size:9px;">里山</span>
               </div>
-              <h2 class="font-wenkai font-bold text-[20.5px] text-pine leading-tight">
-                吉拉米代與天空梯田
+              <h2 class="font-wenkai font-bold text-[18.5px] text-pine leading-[1.25]">
+                里山精神<br/>吉拉米代與天空梯田
               </h2>
             </div>
 
-            <!-- High-Detail Watercolor SVG: Giant Banyan Roots (Cilamitay), Stone-Stacked Sky Terraces & Wildlife -->
-            <div class="relative w-full my-1">
-              <div class="washi-tape washi-green w-20 -top-1.5 left-10 -rotate-3"></div>
-              <svg viewBox="0 0 448 192" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="c2-sky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#DCECF2"/>
-                    <stop offset="100%" stop-color="#F7F3E6"/>
-                  </linearGradient>
-                  <linearGradient id="c2-water" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="#9AC6D1"/>
-                    <stop offset="50%" stop-color="#C8E3E8"/>
-                    <stop offset="100%" stop-color="#87B8A3"/>
-                  </linearGradient>
-                  <clipPath id="c2-blob">
-                    <path d="M22,16 Q132,4 234,10 Q342,4 426,18 Q444,96 432,174 Q326,190 220,184 Q114,192 18,174 Q4,96 22,16 Z"/>
-                  </clipPath>
-                </defs>
-                <g clip-path="url(#c2-blob)">
-                  <rect x="0" y="0" width="448" height="192" fill="url(#c2-sky)"/>
-                  <!-- Surrounding Coastal Mountains -->
-                  <path d="M0,74 Q94,26 196,62 Q308,22 448,66 L448,120 L0,120 Z" fill="#6D9478" opacity="0.72"/>
-                  <path d="M0,74 Q94,26 196,62 Q308,22 448,66 L448,120 L0,120 Z" fill="url(#hatch-dark)"/>
+            <!-- Watercolor Illustration -->
+            <div class="relative w-[368px]">
+              <div class="washi-tape washi-green w-16 -top-2 right-12 rotate-3"></div>
+              <div class="illus-frame h-[184px]" style="border-radius: 30px 30px 18px 18px;">
+                <svg viewBox="0 0 412 222" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="p2-sky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#cfe0e4" />
+                      <stop offset="100%" stop-color="#f7f1e1" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="412" height="222" fill="url(#p2-sky)" />
+                  <path d="M-10 102 Q76 32 162 72 Q256 20 344 68 L422 92 L422 150 L-10 150 Z" fill="#688d7c" filter="url(#wc-soft)" />
+                  <path d="M-10 102 Q76 32 162 72 Q256 20 344 68 L422 92" fill="none" stroke="#314b40" stroke-width="1.2" opacity="0.65" />
 
-                  <!-- Giant Ancient Tree & Deep Spreading Roots (吉拉米代＝大樹根) -->
-                  <g transform="translate(14, 14)">
-                    <ellipse cx="52" cy="36" rx="46" ry="26" fill="#4C7D53" stroke="#2D4B3B" stroke-width="1.3"/>
-                    <ellipse cx="26" cy="46" rx="28" ry="18" fill="#5C8A60" stroke="#2D4B3B" stroke-width="1.2"/>
-                    <ellipse cx="78" cy="46" rx="26" ry="16" fill="#3F6E47" stroke="#2D4B3B" stroke-width="1.2"/>
-                    <!-- Gnarled Trunk & Spreading Roots gripping the terrace -->
-                    <path d="M42,56 Q44,82 32,102 Q20,114 8,118 M48,58 Q50,86 52,110 M56,56 Q62,84 80,104 Q94,114 106,118"
-                          stroke="#6E4E33" stroke-width="5.5" stroke-linecap="round"/>
-                    <path d="M42,56 Q44,82 32,102 M56,56 Q62,84 80,104"
-                          stroke="#312B24" stroke-width="1.2" stroke-linecap="round"/>
+                  <g transform="translate(152, 74)" stroke="#3c3329" stroke-width="1.1">
+                    <path d="M0 18 L12 6 L24 18 Z" fill="#b97b4c" />
+                    <rect x="4" y="18" width="16" height="12" fill="#ede0c8" />
+                    <path d="M28 20 L40 9 L52 20 Z" fill="#a86d42" />
+                    <rect x="32" y="20" width="16" height="10" fill="#ede0c8" />
                   </g>
 
-                  <!-- Layered Stone-Stacked Sky Terraces with Water Reflections (天空梯田) -->
-                  <!-- Terrace Tier 1 -->
-                  <path d="M98,92 Q220,76 344,92 Q402,98 448,90 L448,122 L98,122 Z" fill="url(#c2-water)" stroke="#312B24" stroke-width="1.2"/>
-                  <path d="M98,112 Q220,98 344,114 Q402,120 448,112" stroke="#7A5B41" stroke-width="5" stroke-dasharray="10 3" opacity="0.8"/>
-                  <!-- Terrace Tier 2 -->
-                  <path d="M42,122 Q186,104 328,126 Q396,136 448,124 L448,158 L42,158 Z" fill="#77A86D" stroke="#2D4B3B" stroke-width="1.2"/>
-                  <path d="M62,134 Q188,120 318,138" stroke="#D9EEF2" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
-                  <path d="M42,148 Q186,132 328,152 Q396,162 448,150" stroke="#7A5B41" stroke-width="5.5" stroke-dasharray="9 3" opacity="0.82"/>
-                  <!-- Terrace Tier 3 -->
-                  <path d="M0,156 Q160,140 314,162 Q388,172 448,158 L448,192 L0,192 Z" fill="#5C8A60" stroke="#2D4B3B" stroke-width="1.2"/>
-                  <path d="M36,174 Q166,162 296,178" stroke="#E4C16B" stroke-width="2.2" opacity="0.7"/>
+                  <path d="M-10 120 Q125 98 265 122 T422 114 L422 222 L-10 222 Z" fill="#9cc078" />
+                  <path d="M-10 144 Q142 122 284 148 T422 140 L422 222 L-10 222 Z" fill="#7da964" />
+                  <path d="M-10 170 Q132 152 278 176 T422 166 L422 222 L-10 222 Z" fill="#b4cb6d" />
+                  <path d="M-10 196 Q150 182 300 202 T422 194 L422 222 L-10 222 Z" fill="#6f9756" />
 
-                  <!-- Little Green Tree Frog & Dragonfly on Grassy Bund (生物多樣性廊道) -->
-                  <g transform="translate(364, 152)">
-                    <ellipse cx="14" cy="14" rx="9" ry="6.5" fill="#7BB65B" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="9" cy="9" r="2.2" fill="#FFFFFF" stroke="#312B24" stroke-width="0.9"/>
-                    <circle cx="9" cy="9" r="0.9" fill="#312B24"/>
-                    <path d="M18,18 Q24,18 22,12" stroke="#312B24" stroke-width="1.2" fill="none"/>
+                  <g fill="none" stroke="#3f372c" stroke-width="1.3" opacity="0.78">
+                    <path d="M-10 120 Q125 98 265 122 T422 114" />
+                    <path d="M-10 144 Q142 122 284 148 T422 140" />
+                    <path d="M-10 170 Q132 152 278 176 T422 166" />
+                    <path d="M-10 196 Q150 182 300 202 T422 194" />
                   </g>
-                  <g transform="translate(292, 62)" stroke="#312B24" stroke-width="1">
-                    <line x1="0" y1="6" x2="18" y2="2" stroke="#D37647" stroke-width="1.8" stroke-linecap="round"/>
-                    <ellipse cx="7" cy="2" rx="6" ry="2" transform="rotate(-20 7 2)" fill="#FFFFFF" opacity="0.8"/>
-                    <ellipse cx="10" cy="8" rx="6" ry="2" transform="rotate(18 10 8)" fill="#FFFFFF" opacity="0.8"/>
+                  <g fill="#cfc5b2" stroke="#4a4033" stroke-width="0.8">
+                    <ellipse cx="145" cy="142" rx="6" ry="3.2" />
+                    <ellipse cx="158" cy="143" rx="5" ry="2.8" />
+                    <ellipse cx="170" cy="145" rx="6" ry="3" />
+                    <ellipse cx="265" cy="174" rx="6" ry="3" />
+                    <ellipse cx="279" cy="176" rx="5.5" ry="2.8" />
                   </g>
-                </g>
-                <path d="M22,16 Q132,4 234,10 Q342,4 426,18 Q444,96 432,174 Q326,190 220,184 Q114,192 18,174 Q4,96 22,16 Z"
-                      stroke="#312B24" stroke-width="1.4" opacity="0.72" filter="url(#ink-wobble)"/>
-              </svg>
+
+                  <g transform="translate(8, 12)">
+                    <ellipse cx="52" cy="48" rx="52" ry="34" fill="#4f7a53" filter="url(#wc-soft)" />
+                    <ellipse cx="78" cy="56" rx="34" ry="24" fill="#699460" filter="url(#wc-soft)" />
+                    <path
+                      d="M42 72 Q46 105 32 136 Q20 156 4 170 M50 76 Q52 114 48 148 Q46 164 36 178 M58 76 Q68 112 88 142 Q98 156 114 166"
+                      fill="none"
+                      stroke="#5d432e"
+                      stroke-width="6.5"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M42 72 Q46 105 32 136 Q20 156 4 170 M50 76 Q52 114 48 148 Q46 164 36 178 M58 76 Q68 112 88 142 Q98 156 114 166"
+                      fill="none"
+                      stroke="#332317"
+                      stroke-width="1.3"
+                      stroke-linecap="round"
+                    />
+                  </g>
+
+                  <g transform="translate(332, 174)">
+                    <ellipse cx="14" cy="14" rx="9" ry="6" fill="#6aa54d" stroke="#2d3a24" stroke-width="1.1" />
+                    <circle cx="9" cy="9" r="2.2" fill="#fbf7ee" stroke="#2d3a24" stroke-width="0.9" />
+                    <circle cx="9" cy="9" r="1" fill="#2d2924" />
+                  </g>
+                  <g transform="translate(328, 72)" stroke="#3e4b45" stroke-width="1">
+                    <line x1="0" y1="8" x2="18" y2="8" />
+                    <ellipse cx="10" cy="4" rx="6" ry="2" fill="#e6f2f5" opacity="0.8" />
+                    <ellipse cx="10" cy="12" rx="6" ry="2" fill="#e6f2f5" opacity="0.8" />
+                  </g>
+                </svg>
+              </div>
             </div>
 
-            <!-- Organic Note Block 1: 吉拉米代的故事 -->
-            <div class="organic-note mt-2">
-              <h3 class="hand-sec-title">吉拉米代（Cilamitay）的故事</h3>
-              <p class="hand-body">
+            <!-- Story Card 1 (Mid Safe Zone) -->
+            <div class="sketch-card w-[408px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">吉拉米代（Cilamitay）的故事</h3>
+              <p class="font-klee text-[10.8px] leading-[1.52] text-ink/90">
                 海岸山脈深處的阿美族聚落「吉拉米代」，阿美族語意為「大樹根」或「樹根繁多之地」，象徵生生不息的扎根力量。部落族人順應山林起伏，以石塊堆疊邊界、依水勢闢田，開鑿出被譽為「天空梯田」的百年水梯田。
               </p>
             </div>
 
-            <!-- Organic Note Block 2: 天空梯田的永續智慧 -->
-            <div class="organic-note-alt mt-2.5 mx-2">
-              <h3 class="hand-sec-title">天空梯田的永續智慧</h3>
-              <ul class="hand-list">
-                <li><strong>生態地景：</strong>群山環抱間層疊起伏的水稻田，高低落差形成天然滯洪與微氣候調節。</li>
-                <li><strong>生物多樣性廊道：</strong>梯田採用不破壞表土的農法，田埂以天然雜草固土，成為小型哺乳類、兩棲類與昆蟲棲息的生命避風港。</li>
-                <li><strong>里山倡議典範：</strong>族人以傳統規範（Gisi）維繫山林採集與灌溉秩序，維持森林、聚落與農田之間的平衡共生。</li>
+            <!-- Story Card 2 (Lower Tapered Safe Zone: 332px) -->
+            <div class="sketch-card w-[332px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">天空梯田的永續智慧</h3>
+              <ul class="space-y-1 font-klee text-[10.4px] leading-[1.46] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・生態地景：</strong>層疊水稻田高低落差形成天然滯洪與微氣候調節。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・生物廊道：</strong>採不破壞表土農法，田埂以天然雜草固土，成為兩棲類與昆蟲的避風港。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・里山典範：</strong>以傳統規範（Gisi）維繫山林採集與灌溉秩序，維持森林聚落共生。
+                </li>
               </ul>
             </div>
 
-            <div class="mt-auto pt-2 text-center font-caveat text-xs text-earth/75 tracking-widest">
-              ~ Satoyama Spirit • Cilamitay Sky Terraces ~
-            </div>
+            <div class="font-caveat text-[11px] text-earth/75 w-[190px] text-center">02 · Cilamitay Sky Terraces</div>
           </div>
         `,
       },
 
-      // =========================================================================
-      // PAGE 3｜生命之水：日式浮圳與天然奇景小天祥
-      // =========================================================================
+      /* =====================================================================
+         PAGE 3: 生命之水 — 日式浮圳與天然奇景小天祥
+         ===================================================================== */
       {
         id: 3,
-        shortTitle: '生命之水',
-        fullTitle: '頁 3｜生命之水：日式浮圳與天然奇景小天祥',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[36px] pb-[44px] px-[46px] relative z-10">
+        shortTitle: '日式浮圳',
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[44px] pb-[44px] px-[32px]">
             <!-- Header -->
-            <div class="text-center max-w-[340px] mx-auto mb-2">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">03</span> 頁 3｜生命之水</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">浮圳</span>
+            <div class="w-[244px] text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="font-caveat text-[11.5px] font-bold text-mist">PAGE 03 · LIVING WATER</span>
+                <span class="hand-seal" style="width:24px;height:22px;font-size:9px;">浮圳</span>
               </div>
-              <h2 class="font-wenkai font-bold text-[20px] text-pine leading-tight">
-                日式浮圳與天然奇景小天祥
+              <h2 class="font-wenkai font-bold text-[18.5px] text-pine leading-[1.25]">
+                生命之水<br/>日式浮圳與天然奇景小天祥
               </h2>
             </div>
 
-            <!-- High-Detail Watercolor SVG: Cross-hatched Cliffs, Cliffside Fuzhen Canal & Little Tianxiang Gorge -->
-            <div class="relative w-full my-1">
-              <div class="washi-tape washi-mist w-20 -top-1.5 left-10 -rotate-3"></div>
-              <svg viewBox="0 0 448 196" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="c3-gorge" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#84B8C4"/>
-                    <stop offset="100%" stop-color="#3E788A"/>
-                  </linearGradient>
-                  <clipPath id="c3-blob">
-                    <path d="M22,16 Q132,4 234,10 Q342,4 426,18 Q444,98 432,178 Q326,194 220,188 Q114,196 18,176 Q4,98 22,16 Z"/>
-                  </clipPath>
-                </defs>
-                <g clip-path="url(#c3-blob)">
-                  <rect x="0" y="0" width="448" height="196" fill="#E6EFF2"/>
-                  <!-- Distant Gorge Peak -->
-                  <path d="M150,48 L218,18 L296,56 L296,132 L150,132 Z" fill="#9BB5BC" opacity="0.6"/>
+            <!-- Watercolor Illustration -->
+            <div class="relative w-[368px]">
+              <div class="washi-tape washi-mist w-16 -top-2 left-12 -rotate-2"></div>
+              <div class="illus-frame h-[184px]" style="border-radius: 30px 30px 18px 18px;">
+                <svg viewBox="0 0 412 222" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="p3-sky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#d4e4ea" />
+                      <stop offset="100%" stop-color="#f6efe2" />
+                    </linearGradient>
+                    <linearGradient id="p3-water" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#6fa8b8" />
+                      <stop offset="100%" stop-color="#3f7c8e" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="412" height="222" fill="url(#p3-sky)" />
+                  <path d="M130 92 Q205 26 278 96 L278 160 L130 160 Z" fill="#7c9898" filter="url(#wc-soft)" />
 
-                  <!-- Left Steep Volcanic Cliff with Cross-Hatched Strata -->
-                  <path d="M0,0 L166,0 L182,56 L158,116 L130,196 L0,196 Z" fill="#8C8474" stroke="#312B24" stroke-width="1.4"/>
-                  <path d="M0,0 L166,0 L182,56 L158,116 L130,196 L0,196 Z" fill="url(#hatch-rock)"/>
-                  <path d="M28,26 L74,84 M88,18 L122,94 M48,114 L96,166 M124,36 L154,98" stroke="#3B342C" stroke-width="1.2" opacity="0.65"/>
-                  <!-- Lush Mossy Cliff Crown Left -->
-                  <path d="M0,0 Q60,34 128,14 Q152,42 170,26 L166,0 Z" fill="#4C7A54" stroke="#312B24" stroke-width="1.2"/>
-                  <ellipse cx="122" cy="58" rx="22" ry="9" fill="#5C8A60" stroke="#312B24" stroke-width="1.1"/>
+                  <path d="M-10 16 L128 32 L152 128 L130 222 L-10 222 Z" fill="#8b8375" />
+                  <path d="M-10 16 L128 32 L152 128 L130 222 L-10 222 Z" fill="url(#hatch-ink)" />
+                  <path d="M128 32 L152 128 L130 222" fill="none" stroke="#3c352d" stroke-width="1.6" />
 
-                  <!-- Right Dramatic 90-Degree Vertical Cliff (小天祥峭壁) -->
-                  <path d="M448,0 L298,0 L280,64 L292,124 L262,196 L448,196 Z" fill="#7C7567" stroke="#312B24" stroke-width="1.4"/>
-                  <path d="M448,0 L298,0 L280,64 L292,124 L262,196 L448,196 Z" fill="url(#hatch-rock)"/>
-                  <path d="M322,24 L308,104 M362,22 L346,130 M402,42 L386,162 M310,134 L292,188" stroke="#332D26" stroke-width="1.3" opacity="0.68"/>
-                  <path d="M298,0 Q354,32 448,16 L448,0 Z" fill="#3D6949" stroke="#312B24" stroke-width="1.2"/>
-                  <ellipse cx="318" cy="88" rx="20" ry="8.5" fill="#5C8A60" stroke="#312B24" stroke-width="1.1"/>
+                  <path d="M422 8 L272 28 L254 134 L276 222 L422 222 Z" fill="#7d7668" />
+                  <path d="M422 8 L272 28 L254 134 L276 222 L422 222 Z" fill="url(#hatch-ink)" />
+                  <path d="M272 28 L254 134 L276 222" fill="none" stroke="#3c352d" stroke-width="1.6" />
 
-                  <!-- Bie Creek Emerald Rapids & Deep Pool (急湍深潭) -->
-                  <path d="M158,116 L292,124 L262,196 L130,196 Z" fill="url(#c3-gorge)"/>
-                  <path d="M192,138 Q216,132 242,140 M174,158 Q210,150 250,160 M158,178 Q206,170 246,180"
-                        stroke="#FBF7EE" stroke-width="2.4" stroke-linecap="round" opacity="0.82"/>
-                  <!-- Mini Waterfall Cascade from Cliff into Gorge -->
-                  <path d="M276,84 Q274,108 268,128" stroke="#E8F6FA" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
+                  <ellipse cx="52" cy="36" rx="46" ry="22" fill="#547d54" filter="url(#wc-soft)" />
+                  <ellipse cx="352" cy="30" rx="54" ry="24" fill="#4f7852" filter="url(#wc-soft)" />
+                  <ellipse cx="304" cy="96" rx="28" ry="15" fill="#678e5b" filter="url(#wc-soft)" />
 
-                  <!-- Century-old Cliffside Japanese Fuzhen Stone Canal (日本福圳) -->
-                  <path d="M160,92 Q122,118 82,144 Q46,168 14,196"
-                        stroke="#DCD3C1" stroke-width="23" stroke-linecap="round"/>
-                  <path d="M160,92 Q122,118 82,144 Q46,168 14,196"
-                        stroke="#6BAAC0" stroke-width="14" stroke-linecap="round"/>
-                  <path d="M152,98 Q116,123 76,149 Q44,170 22,190"
-                        stroke="#FFFFFF" stroke-width="2.2" stroke-dasharray="8 7" stroke-linecap="round"/>
-                  <path d="M168,100 Q130,126 90,152 Q54,176 26,196"
-                        stroke="#312B24" stroke-width="1.6" fill="none"/>
-                </g>
-                <path d="M22,16 Q132,4 234,10 Q342,4 426,18 Q444,98 432,178 Q326,194 220,188 Q114,196 18,176 Q4,98 22,16 Z"
-                      stroke="#312B24" stroke-width="1.4" opacity="0.72" filter="url(#ink-wobble)"/>
-              </svg>
-            </div>
-
-            <!-- Organic Note Block 1: 日式浮圳 -->
-            <div class="organic-note mt-2">
-              <h3 class="hand-sec-title">百年開拓：日式浮圳（吉哈拉艾水圳）</h3>
-              <p class="hand-body mb-1.5">
-                富里的豐饒，始於穿山越嶺的水利工程。日治時期修築的浮圳，由在地族人與工匠以人力在堅硬凝灰岩與安山岩山壁間鑿穿圳道：
-              </p>
-              <ul class="hand-list">
-                <li><strong>引水技術：</strong>依據等高線精準計算坡度，引流純淨甘冽的鱉溪源頭活水。</li>
-                <li><strong>土地記憶：</strong>懸崖壁立的輸水溝渠，至今仍持續灌溉山腳下每一方綠意，是人與地形周旋百年的生活實證。</li>
-              </ul>
-            </div>
-
-            <!-- Organic Note Block 2: 小天祥 -->
-            <div class="organic-note-alt mt-2.5 mx-2">
-              <h3 class="hand-sec-title">峽谷鬼斧：小天祥地質奇觀</h3>
-              <ul class="hand-list">
-                <li><strong>岩性構造：</strong>鱉溪長期切割海岸山脈火山角礫岩層，形成近乎九十度拔起的峭壁峽谷。</li>
-                <li><strong>視覺意象：</strong>狹窄幽深的石壁與急湍深潭相伴，因酷似太魯閣天祥景致而得名，展現板塊擠壓與河川下切的自然力。</li>
-              </ul>
-            </div>
-
-            <div class="mt-auto pt-2 text-center font-caveat text-xs text-earth/75 tracking-widest">
-              ~ Living Water • Century Irrigation Canal ~
-            </div>
-          </div>
-        `,
-      },
-
-      // =========================================================================
-      // PAGE 4｜生態復育：哈雷的田螺哲學與綠色環境
-      // =========================================================================
-      {
-        id: 4,
-        shortTitle: '生態復育',
-        fullTitle: '頁 4｜生態復育：哈雷的田螺哲學與綠色環境',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[34px] pb-[42px] px-[46px] relative z-10">
-            <!-- Header -->
-            <div class="text-center max-w-[345px] mx-auto mb-1.5">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">04</span> 頁 4｜生態復育</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">友善</span>
-              </div>
-              <h2 class="font-wenkai font-bold text-[20px] text-pine leading-tight">
-                哈雷的田螺哲學與綠色環境
-              </h2>
-            </div>
-
-            <!-- High-Detail Watercolor SVG: Farmer Harley Bending in Clear Paddy, White Egret, Magnifying Glass Native Snail Close-up -->
-            <div class="relative w-full my-0.5">
-              <div class="washi-tape washi-green w-16 -top-1.5 right-12 rotate-4"></div>
-              <svg viewBox="0 0 448 176" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="c4-paddy" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#A9D0D4"/>
-                    <stop offset="55%" stop-color="#7BB59F"/>
-                    <stop offset="100%" stop-color="#589275"/>
-                  </linearGradient>
-                  <clipPath id="c4-blob">
-                    <path d="M22,16 Q130,4 230,10 Q338,4 426,18 Q444,88 432,158 Q326,174 222,168 Q112,174 18,158 Q4,88 22,16 Z"/>
-                  </clipPath>
-                </defs>
-                <g clip-path="url(#c4-blob)">
-                  <rect x="0" y="0" width="448" height="80" fill="#ECF4F5"/>
-                  <path d="M0,64 Q108,24 226,54 Q334,20 448,56 L448,84 L0,84 Z" fill="#82A784" opacity="0.65"/>
-
-                  <!-- Clear Reflective Paddy Water -->
-                  <rect x="0" y="76" width="448" height="100" fill="url(#c4-paddy)"/>
-                  <path d="M24,102 Q78,98 134,102 M268,98 Q328,94 388,98 M136,134 Q192,130 248,134"
-                        stroke="#FBF7EE" stroke-width="1.5" opacity="0.68" stroke-linecap="round"/>
-
-                  <!-- Young Organic Rice Sprouts -->
-                  <g stroke="#2D4B3B" stroke-width="1.3" stroke-linecap="round">
-                    <path d="M34,94 l-3,-9 M34,94 l0,-10 M34,94 l3,-8"/>
-                    <path d="M72,94 l-3,-9 M72,94 l0,-10 M72,94 l3,-8"/>
-                    <path d="M110,94 l-3,-9 M110,94 l0,-10 M110,94 l3,-8"/>
-                    <path d="M372,94 l-3,-9 M372,94 l0,-10 M372,94 l3,-8"/>
-                    <path d="M408,94 l-3,-9 M408,94 l0,-10 M408,94 l3,-8"/>
+                  <path d="M152 128 Q198 118 254 134 L276 222 L130 222 Z" fill="url(#p3-water)" />
+                  <g fill="none" stroke="#eef8fa" stroke-width="1.5" stroke-linecap="round" opacity="0.85">
+                    <path d="M174 148 Q202 142 228 150" />
+                    <path d="M162 174 Q196 168 238 176" />
+                    <path d="M152 200 Q198 192 248 202" />
                   </g>
 
-                  <!-- Graceful White Egret (白鷺鷥) -->
-                  <g transform="translate(64, 48)">
-                    <path d="M26,42 L24,66 M33,42 L37,66" stroke="#4D483E" stroke-width="1.5" stroke-linecap="round"/>
-                    <ellipse cx="26" cy="35" rx="17" ry="9.5" fill="#FFFFFF" stroke="#312B24" stroke-width="1.3"/>
-                    <path d="M38,30 Q45,18 40,8 Q38,4 44,4" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
-                    <path d="M38,30 Q45,18 40,8 Q38,4 44,4" stroke="#312B24" stroke-width="1.3" stroke-linecap="round"/>
-                    <path d="M45,4 L57,6.5 L45,8.5 Z" fill="#D8A23C" stroke="#312B24" stroke-width="1"/>
+                  <path
+                    d="M-6 176 Q46 140 106 114 Q128 104 146 106 L146 122 Q128 122 108 130 Q54 156 12 206 Z"
+                    fill="#d7ceb9"
+                    stroke="#3c352d"
+                    stroke-width="1.4"
+                  />
+                  <path
+                    d="M-4 182 Q48 146 108 120 Q128 111 144 112 L144 118 Q128 118 110 125 Q52 152 6 196 Z"
+                    fill="#7ebbd0"
+                  />
+                  <path d="M22 174 Q58 148 96 130" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="6 4" />
+
+                  <g transform="translate(18, 86)">
+                    <rect x="0" y="0" width="70" height="20" rx="8" fill="#fbf7ee" opacity="0.92" stroke="#4a4033" stroke-width="1" />
+                    <text x="35" y="13.5" text-anchor="middle" font-size="10" font-weight="700" fill="#2c4a3b" font-family="LXGW WenKai TC">日式浮圳</text>
                   </g>
-
-                  <!-- Youth Farmer "Harley" in Straw Hat Bending to Observe Water Paddy -->
-                  <g transform="translate(174, 34)">
-                    <!-- Woven Straw Hat -->
-                    <path d="M8,28 Q28,10 50,28 Z" fill="#E6BF6A" stroke="#312B24" stroke-width="1.4" stroke-linejoin="round"/>
-                    <path d="M16,24 Q28,19 42,24" stroke="#7A5B41" stroke-width="1.1"/>
-                    <!-- Face & Bending Torso -->
-                    <circle cx="32" cy="34" r="6.5" fill="#EBC5A0" stroke="#312B24" stroke-width="1.2"/>
-                    <path d="M16,42 Q28,36 42,44 L44,68 L14,68 Z" fill="#6A92A6" stroke="#312B24" stroke-width="1.3"/>
-                    <!-- Rolled trousers in water -->
-                    <path d="M18,68 L16,88 M38,68 L40,88" stroke="#495447" stroke-width="4.8" stroke-linecap="round"/>
-                    <!-- Hand gently reaching toward water -->
-                    <path d="M38,50 L54,66" stroke="#EBC5A0" stroke-width="3.6" stroke-linecap="round"/>
-                  </g>
-
-                  <!-- Botanical Magnifying-Glass Inset: Native Taiwanese Field Snail (放大鏡特寫台灣原生田螺) -->
-                  <g transform="translate(314, 108)">
-                    <!-- Magnifying Handle -->
-                    <line x1="34" y1="30" x2="54" y2="48" stroke="#7A5B41" stroke-width="6.5" stroke-linecap="round"/>
-                    <line x1="34" y1="30" x2="54" y2="48" stroke="#312B24" stroke-width="1.3" stroke-linecap="round"/>
-                    <!-- Magnifier Lens -->
-                    <circle cx="0" cy="0" r="44" fill="#EFF7F2" stroke="#7A5B41" stroke-width="3.5"/>
-                    <circle cx="0" cy="0" r="40" fill="none" stroke="#312B24" stroke-width="1" stroke-dasharray="4 3"/>
-                    <!-- Aquatic Weeds inside lens -->
-                    <path d="M-26,22 Q-22,4 -28,-12 M22,24 Q26,8 20,-10" stroke="#5C8A60" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-                    <!-- Detailed Spiral-Shelled Native Field Snail -->
-                    <ellipse cx="-2" cy="18" rx="22" ry="7" fill="#C9B38D" stroke="#312B24" stroke-width="1.2"/>
-                    <path d="M-10,14 C-14,-4 4,-18 22,-8 C34,-1 30,16 14,18 Z" fill="#8A6943" stroke="#312B24" stroke-width="1.4"/>
-                    <!-- Spiral shell rings -->
-                    <path d="M-2,10 C-2,-2 12,-7 18,1 C21,6 15,13 6,12 C2,11 2,5 7,4" stroke="#312B24" stroke-width="1.2" fill="none"/>
-                    <path d="M-18,14 L-26,6 M-13,12 L-18,3" stroke="#312B24" stroke-width="1.2" stroke-linecap="round"/>
-                    <!-- Subtle lens shine -->
-                    <path d="M-28,-18 Q-18,-30 -4,-30" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
-                  </g>
-                </g>
-                <path d="M22,16 Q130,4 230,10 Q338,4 426,18 Q444,88 432,158 Q326,174 222,168 Q112,174 18,158 Q4,88 22,16 Z"
-                      stroke="#312B24" stroke-width="1.4" opacity="0.72" filter="url(#ink-wobble)"/>
-              </svg>
-            </div>
-
-            <!-- Organic Note Block 1: 哈雷與田螺復育計畫 -->
-            <div class="organic-note mt-2">
-              <h3 class="hand-sec-title">哈雷與田螺復育計畫</h3>
-              <p class="hand-body mb-1">
-                隨著現代化農業推進，昔日水田隨處可見的本土原生田螺曾面臨銳減。在農會與返鄉青年「哈雷」的奔走推動下，展開了指標性的「田螺復育」：
-              </p>
-              <ul class="hand-list">
-                <li><strong>生物指標意義：</strong>田螺對水質、農藥與化肥高度敏感；田螺重新漫生，即是水土潔淨的最高認證。</li>
-                <li><strong>友善循環機制：</strong>復育田螺不僅活化水底雜質分解，更串聯起鳥類與原生魚類的食物鏈，帶動鱉溪水系的回生。</li>
-              </ul>
-            </div>
-
-            <!-- Organic Note Block 2: 綠色環境與農法轉型 -->
-            <div class="organic-note-alt mt-2 mx-2">
-              <h3 class="hand-sec-title">綠色環境與農法轉型</h3>
-              <p class="hand-body mb-1">
-                富里鄉全面推廣友善耕作與有機種植網絡，落實綠色保育標章認證：
-              </p>
-              <ul class="hand-list">
-                <li><strong>減碳耕作：</strong>精準施肥、維護水土涵養，降低農業碳足跡。</li>
-                <li><strong>產地餐桌串聯：</strong>富里鄉農會建立嚴格產銷溯源，讓乾淨的水源、健康的土壤轉化為每粒富麗米的純淨甘味。</li>
-              </ul>
-            </div>
-
-            <div class="mt-auto pt-1.5 text-center font-caveat text-xs text-earth/75 tracking-widest">
-              ~ Eco-Restoration • Pure Fuli Rice ~
-            </div>
-          </div>
-        `,
-      },
-
-      // =========================================================================
-      // PAGE 5｜山風佐香：崖上咖啡的純粹風土
-      // =========================================================================
-      {
-        id: 5,
-        shortTitle: '山風佐香',
-        fullTitle: '頁 5｜山風佐香：崖上咖啡的純粹風土',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[36px] pb-[44px] px-[46px] relative z-10">
-            <!-- Header -->
-            <div class="text-center max-w-[330px] mx-auto mb-1.5">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">05</span> 頁 5｜山風佐香</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">風土</span>
-              </div>
-              <h2 class="font-wenkai font-bold text-[21px] text-pine leading-tight">
-                崖上咖啡的純粹風土
-              </h2>
-            </div>
-
-            <!-- High-Detail Watercolor SVG: Cliffside Pour-Over Kettle + Fragrant Mist + Red Coffee Cherries -->
-            <div class="relative w-full my-1">
-              <div class="washi-tape washi-gold w-16 -top-1.5 left-10 -rotate-4"></div>
-              <svg viewBox="0 0 448 168" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <clipPath id="c5-blob">
-                    <path d="M22,16 Q130,4 232,10 Q340,4 426,18 Q444,84 432,150 Q326,166 222,160 Q112,166 18,150 Q4,84 22,16 Z"/>
-                  </clipPath>
-                </defs>
-                <g clip-path="url(#c5-blob)">
-                  <rect x="0" y="0" width="448" height="168" fill="#EBF2F3"/>
-                  <!-- Misty Pacific-Facing Coastal Ridge -->
-                  <path d="M0,92 Q96,42 214,80 Q322,34 448,78 L448,168 L0,168 Z" fill="#7D9F93" opacity="0.52"/>
-                  <path d="M0,122 Q144,96 296,118 Q382,130 448,112 L448,168 L0,168 Z" fill="#638A67" opacity="0.58"/>
-                  <path d="M12,102 Q122,82 240,100 Q344,112 436,92" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.74" filter="url(#wc-wash)"/>
-
-                  <!-- Detailed Cliffside Hand-Drip Pour-Over Coffee Setup -->
-                  <g transform="translate(34, 48)">
-                    <!-- Rustic Timber Cliff Table -->
-                    <path d="M-12,96 L174,96 L166,118 L-12,118 Z" fill="#A67C56" stroke="#312B24" stroke-width="1.4"/>
-                    <path d="M6,104 L148,104 M18,111 L126,111" stroke="#6E4E33" stroke-width="0.9" opacity="0.55"/>
-                    <!-- Gooseneck Kettle pouring -->
-                    <g transform="rotate(-18 38 42)">
-                      <path d="M16,28 L54,28 L59,64 L10,64 Z" fill="#3B4943" stroke="#312B24" stroke-width="1.4" stroke-linejoin="round"/>
-                      <path d="M18,28 Q35,18 52,28" fill="#7A5B41" stroke="#312B24" stroke-width="1.3"/>
-                      <path d="M10,34 C-3,34 -3,58 10,58" stroke="#312B24" stroke-width="2.6" fill="none"/>
-                      <path d="M56,54 C72,50 74,28 88,30" stroke="#312B24" stroke-width="3" stroke-linecap="round" fill="none"/>
-                    </g>
-                    <!-- Pouring Hot Water Arc -->
-                    <path d="M106,42 Q108,56 108,66" stroke="#85B8C8" stroke-width="2.6" stroke-linecap="round"/>
-                    <!-- Ceramic Dripper & Amber Coffee Server -->
-                    <path d="M93,64 L123,64 L116,80 L100,80 Z" fill="#FBF7EE" stroke="#312B24" stroke-width="1.4"/>
-                    <path d="M98,80 L118,80 L124,96 L92,96 Z" fill="#7A4928" opacity="0.88" stroke="#312B24" stroke-width="1.4"/>
-                    <!-- Fragrant Coffee & Tea Aroma Steam -->
-                    <path d="M100,56 Q96,44 103,34 M114,54 Q120,42 113,32" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
-                  </g>
-
-                  <!-- Detailed Coffee Branch with Veined Leaves & Glossy Red Coffee Cherries -->
-                  <g transform="translate(262, 10)">
-                    <path d="M186,26 Q112,54 34,118" stroke="#5E432C" stroke-width="3.6" stroke-linecap="round"/>
-                    <!-- Veined Leaves -->
-                    <g>
-                      <ellipse cx="128" cy="44" rx="24" ry="10" transform="rotate(-24 128 44)" fill="#4D7E52" stroke="#312B24" stroke-width="1.3"/>
-                      <ellipse cx="82" cy="72" rx="25" ry="10.5" transform="rotate(-32 82 72)" fill="#5C8A60" stroke="#312B24" stroke-width="1.3"/>
-                      <ellipse cx="138" cy="80" rx="22" ry="9.5" transform="rotate(20 138 80)" fill="#4D7E52" stroke="#312B24" stroke-width="1.3"/>
-                      <ellipse cx="52" cy="110" rx="21" ry="9" transform="rotate(-18 52 110)" fill="#5C8A60" stroke="#312B24" stroke-width="1.3"/>
-                      <ellipse cx="100" cy="108" rx="21" ry="9" transform="rotate(28 100 108)" fill="#3F6B45" stroke="#312B24" stroke-width="1.3"/>
-                    </g>
-                    <!-- Plump Red Coffee Cherries -->
-                    <circle cx="108" cy="64" r="7" fill="#C94B38" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="121" cy="68" r="6.4" fill="#DB5D45" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="113" cy="77" r="6.6" fill="#B83E2C" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="72" cy="94" r="7" fill="#C94B38" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="84" cy="99" r="6.4" fill="#DB5D45" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="148" cy="60" r="6" fill="#C94B38" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="106" cy="62" r="1.6" fill="#FFFFFF" opacity="0.85"/>
-                    <circle cx="70" cy="92" r="1.6" fill="#FFFFFF" opacity="0.85"/>
-                  </g>
-                </g>
-                <path d="M22,16 Q130,4 232,10 Q340,4 426,18 Q444,84 432,150 Q326,166 222,160 Q112,166 18,150 Q4,84 22,16 Z"
-                      stroke="#312B24" stroke-width="1.4" opacity="0.72" filter="url(#ink-wobble)"/>
-              </svg>
-            </div>
-
-            <!-- Organic Note Block 1: 海拔與微型氣候 -->
-            <div class="organic-note mt-2">
-              <h3 class="hand-sec-title">海拔與微型氣候</h3>
-              <p class="hand-body mb-1">
-                崖上咖啡座落於海岸山脈迎風崖頂，東臨太平洋水氣，西望花東縱谷日曬：
-              </p>
-              <ul class="hand-list">
-                <li><strong>晝夜溫差：</strong>高海拔帶來的劇烈日夜溫差，減緩咖啡果實成熟速度，沉澱出緊實的果膠層與細緻果酸。</li>
-                <li><strong>雲霧潤澤：</strong>午後湧起的山嵐霧氣形成天然遮蔭，讓咖啡樹免於過度曝曬。</li>
-              </ul>
-            </div>
-
-            <!-- Organic Note Block 2: 在地杯測風味輪 + Hand-Drawn Irregular Watercolor Flavor Wheel -->
-            <div class="organic-note-alt mt-2.5 mx-1 flex items-center gap-3">
-              <div class="flex-1 min-w-0">
-                <h3 class="hand-sec-title">在地杯測風味輪</h3>
-                <ul class="hand-list">
-                  <li><strong>處理法：</strong>以富里天然湧泉水洗、縱谷日光低溫慢速日曬雙軌並進。</li>
-                  <li><strong>風味調性：</strong>初入口帶有高山茶感、柑橘與紅甘蔗清甜，尾韻浮現堅果與蜜香，如實呈現縱谷土壤與岩壁風土（Terroir）。</li>
-                </ul>
-              </div>
-
-              <!-- Exquisite Hand-Drawn Watercolor Cupping Flavor Wheel (水洗/日曬 + 5風土調性) -->
-              <div class="w-[156px] shrink-0">
-                <svg viewBox="0 0 168 168" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Outer Processing Method Ring (水洗 / 日曬) -->
-                  <circle cx="84" cy="84" r="76" fill="#FBF7EE" stroke="#7A5B41" stroke-width="1.1" stroke-dasharray="4 3"/>
-                  <path d="M84,8 A76,76 0 0,0 84,160" fill="none" stroke="#6A92A6" stroke-width="4" opacity="0.55"/>
-                  <path d="M84,8 A76,76 0 0,1 84,160" fill="none" stroke="#D8A23C" stroke-width="4" opacity="0.6"/>
-                  <text x="19" y="25" font-size="8.5" font-weight="700" fill="#4E758A" font-family="LXGW WenKai TC">湧泉水洗</text>
-                  <text x="116" y="25" font-size="8.5" font-weight="700" fill="#B57B24" font-family="LXGW WenKai TC">日光日曬</text>
-
-                  <!-- 5 Watercolor Sectors (radius 60) with subtle wc-wash -->
-                  <g filter="url(#wc-wash)">
-                    <!-- 1. 高山茶感 -->
-                    <path d="M84,84 L84,24 A60,60 0 0,1 141,65.5 Z" fill="#689B6E" opacity="0.88" stroke="#312B24" stroke-width="1.1"/>
-                    <!-- 2. 柑橘 -->
-                    <path d="M84,84 L141,65.5 A60,60 0 0,1 119.3,132.5 Z" fill="#E3974A" opacity="0.9" stroke="#312B24" stroke-width="1.1"/>
-                    <!-- 3. 紅甘蔗清甜 -->
-                    <path d="M84,84 L119.3,132.5 A60,60 0 0,1 48.7,132.5 Z" fill="#B86B58" opacity="0.88" stroke="#312B24" stroke-width="1.1"/>
-                    <!-- 4. 堅果 -->
-                    <path d="M84,84 L48.7,132.5 A60,60 0 0,1 27,65.5 Z" fill="#9D7852" opacity="0.9" stroke="#312B24" stroke-width="1.1"/>
-                    <!-- 5. 蜜香 -->
-                    <path d="M84,84 L27,65.5 A60,60 0 0,1 84,24 Z" fill="#E8C25E" opacity="0.92" stroke="#312B24" stroke-width="1.1"/>
-                  </g>
-
-                  <!-- Center Cream Circle -->
-                  <circle cx="84" cy="84" r="22" fill="#FBF7EE" stroke="#312B24" stroke-width="1.3"/>
-                  <text x="84" y="81" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">風土</text>
-                  <text x="84" y="93" text-anchor="middle" font-size="8.5" font-weight="700" fill="#7A5B41" font-family="LXGW WenKai TC">風味輪</text>
-
-                  <!-- Clear Crisp Sector Labels -->
-                  <text x="108" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF" font-family="LXGW WenKai TC">高山</text>
-                  <text x="109" y="64" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF" font-family="LXGW WenKai TC">茶感</text>
-                  <text x="119" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="LXGW WenKai TC">柑橘</text>
-                  <text x="84" y="124" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FFFFFF" font-family="LXGW WenKai TC">紅甘蔗</text>
-                  <text x="84" y="135" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF" font-family="LXGW WenKai TC">清甜</text>
-                  <text x="48" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF" font-family="LXGW WenKai TC">堅果</text>
-                  <text x="58" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#312B24" font-family="LXGW WenKai TC">蜜香</text>
                 </svg>
               </div>
             </div>
 
-            <div class="mt-auto pt-1.5 text-center font-caveat text-xs text-earth/75 tracking-widest">
-              ~ Cliffside Coffee • Terroir of Fuli ~
+            <!-- Section 1: 日式浮圳 -->
+            <div class="sketch-card w-[408px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">百年開拓：日式浮圳（吉哈拉艾水圳）</h3>
+              <p class="font-klee text-[10.5px] leading-[1.48] text-ink/90 mb-1">
+                日治時期由在地族人與工匠以人力在凝灰岩與安山岩山壁間鑿穿圳道：
+              </p>
+              <ul class="space-y-0.5 font-klee text-[10.4px] leading-[1.46] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・引水技術：</strong>依等高線精準計算坡度，引流純淨甘冽的鱉溪源頭活水。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・土地記憶：</strong>懸崖輸水溝渠至今仍灌溉山腳綠意，是人與地形周旋百年的實證。
+                </li>
+              </ul>
             </div>
+
+            <!-- Section 2: 小天祥 (Lower Tapered Safe Zone: 332px) -->
+            <div class="sketch-card w-[332px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">峽谷鬼斧：小天祥地質奇觀</h3>
+              <ul class="space-y-1 font-klee text-[10.4px] leading-[1.46] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・岩性構造：</strong>鱉溪長期切割海岸山脈火山角礫岩層，形成近九十度峭壁峽谷。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・視覺意象：</strong>幽深石壁與急湍深潭相伴，酷似太魯閣天祥，展現板塊與河川自然力。
+                </li>
+              </ul>
+            </div>
+
+            <div class="font-caveat text-[11px] text-earth/75 w-[190px] text-center">03 · Floating Canal &amp; Gorge</div>
           </div>
         `,
       },
 
-      // =========================================================================
-      // PAGE 6｜土地之聲：在地創作歌手莫言的旋律
-      // =========================================================================
+      /* =====================================================================
+         PAGE 4: 生態復育 — 哈雷的田螺哲學與綠色環境
+         ===================================================================== */
       {
-        id: 6,
-        shortTitle: '土地之聲',
-        fullTitle: '頁 6｜土地之聲：在地創作歌手莫言的旋律',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[36px] pb-[44px] px-[46px] relative z-10">
+        id: 4,
+        shortTitle: '田螺復育',
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[44px] pb-[44px] px-[32px]">
             <!-- Header -->
-            <div class="text-center max-w-[330px] mx-auto mb-2">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">06</span> 頁 6｜土地之聲</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">吟唱</span>
+            <div class="w-[244px] text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="font-caveat text-[11.5px] font-bold text-terrace">PAGE 04 · ECO RESTORATION</span>
+                <span class="hand-seal" style="width:24px;height:22px;font-size:9px;">友善</span>
               </div>
-              <h2 class="font-wenkai font-bold text-[21px] text-pine leading-tight">
-                在地創作歌手莫言的旋律
+              <h2 class="font-wenkai font-bold text-[18.5px] text-pine leading-[1.25]">
+                生態復育<br/>哈雷的田螺哲學與綠色環境
               </h2>
             </div>
 
-            <!-- High-Detail Watercolor SVG: Amber Sunset Valley, Mo-Yan Playing Driftwood Guitar, Musical Wind Notes -->
-            <div class="relative w-full my-1">
-              <div class="washi-tape washi-gold w-20 -top-1.5 right-10 rotate-4"></div>
-              <svg viewBox="0 0 448 228" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="c6-sunset" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#D69A8E"/>
-                    <stop offset="46%" stop-color="#F2C080"/>
-                    <stop offset="100%" stop-color="#FAE5B4"/>
-                  </linearGradient>
-                  <linearGradient id="c6-rice" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#E7B84F"/>
-                    <stop offset="100%" stop-color="#C2862D"/>
-                  </linearGradient>
-                  <clipPath id="c6-blob">
-                    <path d="M22,18 Q134,4 232,12 Q342,4 426,20 Q446,114 434,206 Q326,224 222,218 Q112,226 18,206 Q2,114 22,18 Z"/>
-                  </clipPath>
-                </defs>
-                <g clip-path="url(#c6-blob)">
-                  <!-- Amber Sunset Watercolor Sky -->
-                  <rect x="0" y="0" width="448" height="228" fill="url(#c6-sunset)"/>
-                  <circle cx="116" cy="96" r="42" fill="#FFF3D1" opacity="0.72" filter="url(#wc-wash)"/>
-                  <circle cx="116" cy="96" r="24" fill="#FFFBF0" opacity="0.9"/>
+            <!-- Watercolor Illustration -->
+            <div class="relative w-[368px]">
+              <div class="washi-tape washi-gold w-16 -top-2 right-14 -rotate-3"></div>
+              <div class="illus-frame h-[184px]" style="border-radius: 30px 30px 18px 18px;">
+                <svg viewBox="0 0 412 222" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <rect width="412" height="222" fill="#eaf2ec" />
+                  <path d="M-10 88 Q92 44 210 74 T422 68 L422 120 L-10 120 Z" fill="#8bb08d" filter="url(#wc-soft)" />
+                  <rect x="0" y="96" width="412" height="126" fill="#cde1d8" />
+                  <path d="M0 112 Q105 104 205 112 T412 110 L412 222 L0 222 Z" fill="#b7d5cc" />
 
-                  <!-- Dusk Coastal Mountains -->
-                  <path d="M0,126 Q88,78 182,110 Q288,66 386,102 Q422,88 448,100 L448,154 L0,154 Z" fill="#7D6B76" opacity="0.72"/>
-                  <path d="M0,144 Q112,108 232,132 Q336,106 448,134 L448,172 L0,172 Z" fill="#5D6F5E" opacity="0.78"/>
-
-                  <!-- Golden Sunset Rice Waves -->
-                  <path d="M0,152 Q118,134 236,152 Q350,166 448,144 L448,228 L0,228 Z" fill="url(#c6-rice)"/>
-                  <path d="M0,152 Q118,134 236,152 Q350,166 448,144 L448,228 L0,228 Z" fill="url(#stipple-gold)"/>
-
-                  <!-- Flowing Hand-Drawn Musical Staff Turning into Mountain Breeze -->
-                  <g opacity="0.52" stroke="#312B24" stroke-width="1">
-                    <path d="M10,60 Q122,24 234,52 Q338,76 442,38"/>
-                    <path d="M10,68 Q122,32 234,60 Q338,84 442,46"/>
-                    <path d="M10,76 Q122,40 234,68 Q338,92 442,54"/>
-                  </g>
-                  <!-- Floating Musical Notes -->
-                  <g fill="#312B24" opacity="0.85">
-                    <ellipse cx="78" cy="54" rx="5.2" ry="3.6" transform="rotate(-18 78 54)"/>
-                    <ellipse cx="98" cy="48" rx="5.2" ry="3.6" transform="rotate(-18 98 48)"/>
-                    <path d="M83,52 L83,28 L103,22 L103,46" stroke="#312B24" stroke-width="1.8" fill="none"/>
-                    <ellipse cx="172" cy="50" rx="5.2" ry="3.6" transform="rotate(-15 172 50)"/>
-                    <path d="M177,48 L177,26 Q187,30 184,39" stroke="#312B24" stroke-width="1.8" fill="none"/>
-                    <ellipse cx="352" cy="56" rx="5.2" ry="3.6" transform="rotate(-18 352 56)"/>
-                    <ellipse cx="372" cy="50" rx="5.2" ry="3.6" transform="rotate(-18 372 50)"/>
-                    <path d="M357,54 L357,30 L377,24 L377,48" stroke="#312B24" stroke-width="1.8" fill="none"/>
+                  <g stroke="#4e7d47" stroke-width="1.4" stroke-linecap="round">
+                    <path d="M36 126 l-3 -10 m3 10 l0 -12 m0 12 l4 -9" />
+                    <path d="M74 126 l-3 -10 m3 10 l0 -12 m0 12 l4 -9" />
+                    <path d="M112 126 l-3 -10 m3 10 l0 -12 m0 12 l4 -9" />
+                    <path d="M150 126 l-3 -10 m3 10 l0 -12 m0 12 l4 -9" />
+                    <path d="M52 152 l-3 -11 m3 11 l0 -13 m0 13 l4 -10" />
+                    <path d="M96 152 l-3 -11 m3 11 l0 -13 m0 13 l4 -10" />
+                    <path d="M140 152 l-3 -11 m3 11 l0 -13 m0 13 l4 -10" />
+                    <path d="M184 152 l-3 -11 m3 11 l0 -13 m0 13 l4 -10" />
                   </g>
 
-                  <!-- Singer Mo-Yan Sketch Singing with Wood-Grained Driftwood Guitar in Center of Rice Field -->
-                  <g transform="translate(184, 72)">
-                    <!-- Hair & Head (Warm Ink & Watercolor Sketch) -->
-                    <path d="M24,22 C22,8 48,6 52,22 C54,32 50,38 46,42 L26,42 C22,38 22,30 24,22 Z" fill="#3B312B" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="38" cy="28" r="10.5" fill="#EAC19B" stroke="#312B24" stroke-width="1.2"/>
-                    <!-- Gentle singing smile & closed peaceful eyes -->
-                    <path d="M34,26 Q36,28 38,26 M42,26 Q44,28 46,26" stroke="#312B24" stroke-width="1" stroke-linecap="round"/>
-                    <path d="M37,33 Q40,35.5 43,33" stroke="#7A4934" stroke-width="1.1" stroke-linecap="round"/>
-                    <!-- Linen Shirt Torso -->
-                    <path d="M18,46 Q38,38 58,48 L64,104 L14,104 Z" fill="#5D7D8C" stroke="#312B24" stroke-width="1.3"/>
-                    <!-- Arms cradling guitar -->
-                    <path d="M20,54 Q8,74 26,86" stroke="#5D7D8C" stroke-width="9" stroke-linecap="round"/>
-                    <path d="M56,56 Q72,72 62,84" stroke="#5D7D8C" stroke-width="9" stroke-linecap="round"/>
+                  <g transform="translate(46, 74)">
+                    <line x1="16" y1="36" x2="14" y2="58" stroke="#4b473e" stroke-width="1.4" />
+                    <line x1="22" y1="36" x2="24" y2="58" stroke="#4b473e" stroke-width="1.4" />
+                    <ellipse cx="20" cy="28" rx="14" ry="8" fill="#ffffff" stroke="#4b473e" stroke-width="1.2" />
+                    <path d="M10 26 Q4 16 12 8" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" />
+                    <path d="M10 26 Q4 16 12 8" fill="none" stroke="#4b473e" stroke-width="1.2" stroke-linecap="round" />
+                    <circle cx="13" cy="7" r="3.5" fill="#ffffff" stroke="#4b473e" stroke-width="1.1" />
+                    <path d="M10 7 L1 9 L10 9.5 Z" fill="#d5a13d" />
+                  </g>
 
-                    <!-- Detailed Wood-Grained Driftwood Acoustic Guitar -->
-                    <g transform="translate(46, 60) rotate(58)">
-                      <rect x="14" y="-44" width="8" height="54" rx="2" fill="#6F4C33" stroke="#312B24" stroke-width="1.3"/>
-                      <rect x="11" y="-56" width="14" height="14" rx="3" fill="#593B26" stroke="#312B24" stroke-width="1.3"/>
-                      <path d="M18,8 C32,8 38,20 35,32 C33,38 30,41 34,48 C42,60 40,80 18,80 C-4,80 -6,60 2,48 C6,41 3,38 1,32 C-2,20 4,8 18,8 Z"
-                            fill="#C9864A" stroke="#312B24" stroke-width="1.4"/>
-                      <path d="M8,20 Q6,48 10,72 M28,22 Q30,48 26,72" stroke="#8C5427" stroke-width="0.9" opacity="0.55"/>
-                      <circle cx="18" cy="36" r="8.5" fill="#3B2518" stroke="#E8C26E" stroke-width="1.6"/>
-                      <rect x="10" y="56" width="16" height="4" rx="1" fill="#4A2F1D"/>
-                      <path d="M16,-42 L16,56 M18,-42 L18,56 M20,-42 L20,56" stroke="#FBF7EE" stroke-width="0.65" opacity="0.82"/>
+                  <g transform="translate(182, 66)">
+                    <path d="M6 20 L28 4 L50 20 Z" fill="#dfbe7b" stroke="#4b3a24" stroke-width="1.3" />
+                    <path d="M15 24 Q28 20 41 24 L45 58 L11 58 Z" fill="#638796" stroke="#36444b" stroke-width="1.3" />
+                    <rect x="14" y="58" width="11" height="24" rx="2" fill="#5e5144" />
+                    <rect x="31" y="58" width="11" height="24" rx="2" fill="#5e5144" />
+                    <ellipse cx="28" cy="86" rx="24" ry="5" fill="none" stroke="#ffffff" stroke-width="1.3" opacity="0.85" />
+                  </g>
+
+                  <g transform="translate(274, 92)">
+                    <line x1="76" y1="78" x2="108" y2="108" stroke="#6e5844" stroke-width="7" stroke-linecap="round" />
+                    <circle cx="48" cy="48" r="46" fill="#fbf7ee" stroke="#4d3d2f" stroke-width="2.4" />
+                    <circle cx="48" cy="48" r="41" fill="#e2f0ea" />
+                    <path d="M18 70 Q24 52 20 34 M74 72 Q68 54 76 38" fill="none" stroke="#6ea168" stroke-width="1.8" stroke-linecap="round" />
+                    <g transform="translate(22, 26)">
+                      <path d="M6 34 Q24 26 44 36 Q30 44 6 34 Z" fill="#c9ba9e" stroke="#453a2d" stroke-width="1.2" />
+                      <path d="M40 34 L48 27 M42 36 L50 35" stroke="#453a2d" stroke-width="1.1" stroke-linecap="round" />
+                      <path
+                        d="M12 30 C8 14, 24 4, 34 10 C42 15, 38 30, 22 32 Z"
+                        fill="#788557"
+                        stroke="#363c27"
+                        stroke-width="1.4"
+                      />
+                      <path d="M15 24 Q24 18 35 20 M19 16 Q26 12 33 14" fill="none" stroke="#363c27" stroke-width="1.1" />
                     </g>
+                    <text x="48" y="82" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2c4a3b" font-family="LXGW WenKai TC">原生田螺指標</text>
                   </g>
-
-                  <!-- Foreground Swaying Golden Rice Stalks -->
-                  <g stroke="#7A5B41" stroke-width="1.4" stroke-linecap="round">
-                    <path d="M32,228 Q46,184 68,162"/>
-                    <ellipse cx="64" cy="166" rx="7" ry="2.8" transform="rotate(-38 64 166)" fill="#F3CF72"/>
-                    <ellipse cx="52" cy="178" rx="7" ry="2.8" transform="rotate(-32 52 178)" fill="#E3B146"/>
-                    <path d="M86,228 Q94,190 112,174"/>
-                    <ellipse cx="108" cy="178" rx="6.5" ry="2.6" transform="rotate(-30 108 178)" fill="#F3CF72"/>
-                    <path d="M392,228 Q378,182 356,160"/>
-                    <ellipse cx="360" cy="165" rx="7" ry="2.8" transform="rotate(38 360 165)" fill="#F3CF72"/>
-                    <ellipse cx="372" cy="178" rx="7" ry="2.8" transform="rotate(32 372 178)" fill="#E3B146"/>
-                    <path d="M418,228 Q408,192 394,176"/>
-                    <ellipse cx="398" cy="180" rx="6.5" ry="2.6" transform="rotate(30 398 180)" fill="#E3B146"/>
-                  </g>
-                </g>
-                <path d="M22,18 Q134,4 232,12 Q342,4 426,20 Q446,114 434,206 Q326,224 222,218 Q112,226 18,206 Q2,114 22,18 Z"
-                      stroke="#312B24" stroke-width="1.4" opacity="0.72" filter="url(#ink-wobble)"/>
-              </svg>
+                </svg>
+              </div>
             </div>
 
-            <!-- Organic Note Block 1 -->
-            <div class="organic-note mt-2.5">
-              <h3 class="hand-sec-title">用音符記錄泥土的呼吸</h3>
-              <p class="hand-body">
+            <!-- Section 1: 哈雷與田螺復育計畫 -->
+            <div class="sketch-card w-[408px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">哈雷與田螺復育計畫</h3>
+              <p class="font-klee text-[10.5px] leading-[1.46] text-ink/90 mb-1">
+                在農會與返鄉青年「哈雷」推動下，展開本土原生田螺復育：
+              </p>
+              <ul class="space-y-0.5 font-klee text-[10.4px] leading-[1.45] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・生物指標：</strong>田螺對水質、農藥與化肥高度敏感，重新漫生即是水土潔淨最高認證。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・友善循環：</strong>活化水底分解並串聯鳥類與原生魚食物鏈，帶動鱉溪水系回生。
+                </li>
+              </ul>
+            </div>
+
+            <!-- Section 2: 綠色環境與農法轉型 (Lower Tapered Safe Zone: 332px) -->
+            <div class="sketch-card w-[332px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">綠色環境與農法轉型</h3>
+              <ul class="space-y-1 font-klee text-[10.4px] leading-[1.46] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・減碳耕作：</strong>推廣有機與綠色保育標章，精準施肥涵養水土、降低農業碳足跡。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・產地溯源：</strong>嚴格產銷把關，讓潔淨水源與健康土壤化為每粒富麗米的純淨甘味。
+                </li>
+              </ul>
+            </div>
+
+            <div class="font-caveat text-[11px] text-earth/75 w-[190px] text-center">04 · Pond Snail &amp; Green Farming</div>
+          </div>
+        `,
+      },
+
+      /* =====================================================================
+         PAGE 5: 山風佐香 — 崖上咖啡的純粹風土
+         ===================================================================== */
+      {
+        id: 5,
+        shortTitle: '崖上咖啡',
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[44px] pb-[44px] px-[32px]">
+            <!-- Header -->
+            <div class="w-[244px] text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="font-caveat text-[11.5px] font-bold text-ochre">PAGE 05 · CLIFFSIDE COFFEE</span>
+                <span class="hand-seal" style="width:24px;height:22px;font-size:9px;">風土</span>
+              </div>
+              <h2 class="font-wenkai font-bold text-[18.5px] text-pine leading-[1.25]">
+                山風佐香<br/>崖上咖啡的純粹風土
+              </h2>
+            </div>
+
+            <!-- Watercolor Illustration -->
+            <div class="relative w-[368px]">
+              <div class="washi-tape washi-gold w-16 -top-2 left-14 rotate-2"></div>
+              <div class="illus-frame h-[192px]" style="border-radius: 30px 30px 18px 18px;">
+                <svg viewBox="0 0 412 228" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="p5-sky" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#dfeaec" />
+                      <stop offset="100%" stop-color="#f7ecd8" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="412" height="228" fill="url(#p5-sky)" />
+                  <path d="M-10 112 Q85 68 182 96 Q246 76 300 108 L300 228 L-10 228 Z" fill="#89a598" opacity="0.7" filter="url(#wc-soft)" />
+                  <path d="M-10 132 Q110 118 220 134 L220 158 Q110 148 -10 162 Z" fill="#ffffff" opacity="0.62" filter="url(#wc-soft)" />
+
+                  <path d="M-10 158 L224 158 L206 228 L-10 228 Z" fill="#a88462" opacity="0.32" />
+                  <g transform="translate(24, 118)">
+                    <rect x="0" y="64" width="176" height="14" rx="4" fill="#b4845a" stroke="#473322" stroke-width="1.3" />
+                    <path d="M18 32 L46 32 L52 64 L12 64 Z" fill="#525a5d" stroke="#2d2924" stroke-width="1.3" />
+                    <path d="M48 48 Q64 46 70 28 Q73 22 79 25" fill="none" stroke="#2d2924" stroke-width="2.2" stroke-linecap="round" />
+                    <path d="M78 26 Q81 36 82 44" fill="none" stroke="#85512d" stroke-width="1.8" stroke-dasharray="3 2" />
+                    <path d="M68 42 L96 42 L88 54 L76 54 Z" fill="#fbf7ee" stroke="#3b332b" stroke-width="1.2" />
+                    <path d="M74 54 L90 54 L94 64 L70 64 Z" fill="#6f3f21" opacity="0.85" stroke="#3b332b" stroke-width="1.2" />
+                    <rect x="116" y="42" width="26" height="22" rx="4" fill="#f7eedd" stroke="#3b332b" stroke-width="1.3" />
+                    <path d="M142 47 Q150 47 150 53 Q150 59 142 59" fill="none" stroke="#3b332b" stroke-width="1.3" />
+                    <path d="M124 36 Q120 26 126 18 M134 34 Q138 24 132 14" fill="none" stroke="#8c7b6a" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
+                  </g>
+
+                  <g transform="translate(8, 8)">
+                    <path d="M0 16 Q38 18 76 34" fill="none" stroke="#5c4028" stroke-width="2.2" stroke-linecap="round" />
+                    <ellipse cx="26" cy="10" rx="14" ry="6" transform="rotate(-18 26 10)" fill="#4d7a4a" stroke="#2c442a" stroke-width="1" />
+                    <ellipse cx="56" cy="20" rx="15" ry="6.5" transform="rotate(14 56 20)" fill="#5d8c54" stroke="#2c442a" stroke-width="1" />
+                    <circle cx="34" cy="24" r="5.5" fill="#b83c32" stroke="#4d1d18" stroke-width="1" />
+                    <circle cx="44" cy="29" r="5.2" fill="#c94b3e" stroke="#4d1d18" stroke-width="1" />
+                    <circle cx="24" cy="27" r="4.8" fill="#a8322a" stroke="#4d1d18" stroke-width="1" />
+                  </g>
+
+                  <g transform="translate(306, 114)">
+                    <circle cx="0" cy="0" r="84" fill="#fbf7ee" opacity="0.94" stroke="#5b4836" stroke-width="1.4" stroke-dasharray="4 3" />
+                    <path d="M0 0 L0 -66 A66 66 0 0 1 66 0 Z" fill="#8cb078" opacity="0.65" stroke="#fbf7ee" stroke-width="1.5" />
+                    <path d="M0 0 L66 0 A66 66 0 0 1 0 66 Z" fill="#e5b44a" opacity="0.68" stroke="#fbf7ee" stroke-width="1.5" />
+                    <path d="M0 0 L0 66 A66 66 0 0 1 -66 0 Z" fill="#c78852" opacity="0.65" stroke="#fbf7ee" stroke-width="1.5" />
+                    <path d="M0 0 L-66 0 A66 66 0 0 1 0 -66 Z" fill="#df9b55" opacity="0.65" stroke="#fbf7ee" stroke-width="1.5" />
+                    <circle cx="0" cy="0" r="24" fill="#fbf7ee" stroke="#5b4836" stroke-width="1.2" />
+                    <text x="0" y="-3" text-anchor="middle" font-size="9" font-weight="700" fill="#2c4a3b" font-family="LXGW WenKai TC">在地杯測</text>
+                    <text x="0" y="9" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b87638" font-family="LXGW WenKai TC">風味輪</text>
+
+                    <text x="33" y="-26" text-anchor="middle" font-size="9.5" font-weight="700" fill="#253b2b" font-family="LXGW WenKai TC">高山茶感</text>
+                    <text x="33" y="34" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f3612" font-family="LXGW WenKai TC">紅甘蔗清甜</text>
+                    <text x="-33" y="34" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4a2b14" font-family="LXGW WenKai TC">堅果蜜香</text>
+                    <text x="-33" y="-26" text-anchor="middle" font-size="9.5" font-weight="700" fill="#522f10" font-family="LXGW WenKai TC">細緻柑橘</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Section 1: 海拔與微型氣候 -->
+            <div class="sketch-card w-[408px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">海拔與微型氣候</h3>
+              <p class="font-klee text-[10.5px] leading-[1.46] text-ink/90 mb-1">
+                座落於海岸山脈迎風崖頂，東臨太平洋水氣，西望花東縱谷日曬：
+              </p>
+              <ul class="space-y-0.5 font-klee text-[10.4px] leading-[1.45] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・晝夜溫差：</strong>劇烈溫差減緩果實成熟，沉澱出緊實果膠層與細緻果酸。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・雲霧潤澤：</strong>午後山嵐霧氣形成天然遮蔭，讓咖啡樹免於過度曝曬。
+                </li>
+              </ul>
+            </div>
+
+            <!-- Section 2: 在地杯測風味輪 (Lower Tapered Safe Zone: 332px) -->
+            <div class="sketch-card w-[332px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">在地杯測風味輪</h3>
+              <ul class="space-y-1 font-klee text-[10.4px] leading-[1.46] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・雙軌處理法：</strong>富里天然湧泉水洗、縱谷日光低溫慢速日曬並進。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・風味調性：</strong>入口帶高山茶感、柑橘與紅甘蔗清甜，尾韻浮現堅果與蜜香，呈現縱谷風土。
+                </li>
+              </ul>
+            </div>
+
+            <div class="font-caveat text-[11px] text-earth/75 w-[190px] text-center">05 · Cliffside Coffee Terroir</div>
+          </div>
+        `,
+      },
+
+      /* =====================================================================
+         PAGE 6: 土地之聲 — 在地創作歌手莫言的旋律
+         ===================================================================== */
+      {
+        id: 6,
+        shortTitle: '莫言旋律',
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[44px] pb-[44px] px-[32px]">
+            <!-- Header -->
+            <div class="w-[244px] text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="font-caveat text-[11.5px] font-bold text-ochre">PAGE 06 · VOICE OF THE LAND</span>
+                <span class="hand-seal" style="width:24px;height:22px;font-size:9px;">吟唱</span>
+              </div>
+              <h2 class="font-wenkai font-bold text-[18.5px] text-pine leading-[1.25]">
+                土地之聲<br/>在地創作歌手莫言的旋律
+              </h2>
+            </div>
+
+            <!-- Watercolor Illustration -->
+            <div class="relative w-[368px]">
+              <div class="washi-tape washi-mist w-16 -top-2 right-12 rotate-2"></div>
+              <div class="illus-frame h-[202px]" style="border-radius: 30px 30px 18px 18px;">
+                <svg viewBox="0 0 412 238" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                  <defs>
+                    <linearGradient id="p6-sunset" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#9e8fb2" />
+                      <stop offset="46%" stop-color="#e8b298" />
+                      <stop offset="100%" stop-color="#f7dca4" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="412" height="238" fill="url(#p6-sunset)" />
+                  <circle cx="292" cy="94" r="32" fill="#fff2cc" opacity="0.72" filter="url(#wc-soft)" />
+                  <path d="M-10 132 Q76 74 166 106 Q256 64 344 102 L422 122 L422 160 L-10 160 Z" fill="#6b6884" opacity="0.82" filter="url(#wc-soft)" />
+                  <path d="M-10 144 Q115 128 242 146 T422 138 L422 238 L-10 238 Z" fill="#e5b84b" />
+                  <path d="M-10 172 Q125 156 260 176 T422 168 L422 238 L-10 238 Z" fill="#d39c35" />
+
+                  <g stroke="#7c561e" stroke-width="1.3" fill="none" opacity="0.75">
+                    <path d="M24 238 Q28 202 18 178" />
+                    <path d="M46 238 Q52 198 40 172" />
+                    <path d="M74 238 Q78 204 66 182" />
+                    <path d="M332 238 Q326 202 342 178" />
+                    <path d="M362 238 Q354 198 372 172" />
+                    <path d="M386 238 Q380 206 394 184" />
+                  </g>
+
+                  <g fill="none" stroke="#3f3344" stroke-width="1.1" opacity="0.72">
+                    <path d="M12 52 Q115 26 218 52 T404 42" />
+                    <path d="M12 60 Q115 34 218 60 T404 50" />
+                    <path d="M12 68 Q115 42 218 68 T404 58" />
+                  </g>
+                  <g fill="#3f3344">
+                    <ellipse cx="64" cy="48" rx="4.5" ry="3.2" transform="rotate(-15 64 48)" />
+                    <line x1="68" y1="47" x2="68" y2="27" stroke="#3f3344" stroke-width="1.6" />
+                    <ellipse cx="148" cy="42" rx="4.5" ry="3.2" transform="rotate(-15 148 42)" />
+                    <line x1="152" y1="41" x2="152" y2="22" stroke="#3f3344" stroke-width="1.6" />
+                    <path d="M152 22 L168 18 L168 38" fill="none" stroke="#3f3344" stroke-width="1.6" />
+                    <ellipse cx="164" cy="39" rx="4.5" ry="3.2" transform="rotate(-15 164 39)" />
+                    <ellipse cx="326" cy="46" rx="4.5" ry="3.2" transform="rotate(-15 326 46)" />
+                    <line x1="330" y1="45" x2="330" y2="26" stroke="#3f3344" stroke-width="1.6" />
+                  </g>
+
+                  <g transform="translate(152, 84)">
+                    <path d="M36 22 Q46 4 64 12 Q74 18 70 36 Q52 44 36 36 Z" fill="#2e2824" />
+                    <circle cx="52" cy="28" r="14" fill="#efd0b4" stroke="#3b2f26" stroke-width="1.3" />
+                    <path d="M40 24 Q52 10 66 22" fill="#2e2824" />
+                    <path d="M47 32 Q52 36 57 32" fill="none" stroke="#4f3528" stroke-width="1.2" stroke-linecap="round" />
+                    <path d="M24 52 Q52 42 80 52 L88 124 L16 124 Z" fill="#4f6d7a" stroke="#2d3b42" stroke-width="1.4" />
+                    <g transform="rotate(-18 54 90)">
+                      <ellipse cx="34" cy="92" rx="22" ry="18" fill="#c6894b" stroke="#452b15" stroke-width="1.5" />
+                      <ellipse cx="62" cy="92" rx="16" ry="14" fill="#c6894b" stroke="#452b15" stroke-width="1.5" />
+                      <circle cx="54" cy="92" r="6" fill="#452b15" />
+                      <rect x="74" y="88" width="50" height="8" rx="2" fill="#7c4e28" stroke="#452b15" stroke-width="1.2" />
+                      <rect x="122" y="86" width="12" height="12" rx="2" fill="#593518" stroke="#452b15" stroke-width="1.2" />
+                      <line x1="34" y1="90" x2="122" y2="90" stroke="#f7ebd4" stroke-width="0.9" />
+                      <line x1="34" y1="94" x2="122" y2="94" stroke="#f7ebd4" stroke-width="0.9" />
+                    </g>
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Section 1 -->
+            <div class="sketch-card w-[408px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">用音符記錄泥土的呼吸</h3>
+              <p class="font-klee text-[10.8px] leading-[1.54] text-ink/90">
                 在地音樂人莫言將身體沉浸於縱谷田野，以漂木吉他與原音吟唱，刻劃原鄉長輩的皺紋、插秧的水聲與族群遷徙的記憶。
               </p>
             </div>
 
-            <!-- Organic Note Block 2 -->
-            <div class="organic-note-alt mt-2.5 mx-2">
-              <h3 class="hand-sec-title">代表意象與歌聲力量</h3>
-              <ul class="hand-list">
-                <li><strong>族群共鳴：</strong>作品融合阿美族傳統吟唱元素與現代民謠風格，傳遞「人屬於土地、而非土地屬於人」的敬畏心。</li>
-                <li><strong>在地展演現場：</strong>不定期於農會藝文空間、稻田中央音樂會登台，一把吉他穿透晨昏縱谷，讓旅人在旋律中聽見山風掠過梯田的聲響。</li>
+            <!-- Section 2 (Lower Tapered Safe Zone: 332px) -->
+            <div class="sketch-card w-[332px] px-3.5 py-2.5">
+              <h3 class="hand-sec-title text-[13px] mb-1">代表意象與歌聲力量</h3>
+              <ul class="space-y-1 font-klee text-[10.4px] leading-[1.48] text-ink/90">
+                <li>
+                  <strong class="font-wenkai text-pine">・族群共鳴：</strong>融合阿美族傳統吟唱與現代民謠，傳遞「人屬於土地、而非土地屬於人」的敬畏。
+                </li>
+                <li>
+                  <strong class="font-wenkai text-pine">・展演現場：</strong>不定期於農會藝文空間與稻田音樂會登台，讓旅人聽見山風掠過梯田的聲響。
+                </li>
               </ul>
             </div>
 
-            <div class="mt-auto pt-2 text-center font-caveat text-xs text-earth/75 tracking-widest">
-              ~ Voice of the Land • Melody in the Valley ~
-            </div>
+            <div class="font-caveat text-[11px] text-earth/75 w-[190px] text-center">06 · Melodies of the Valley</div>
           </div>
         `,
       },
 
-      // =========================================================================
-      // PAGE 7｜導覽路線規劃：縱谷生態文化建議路徑
-      // =========================================================================
+      /* =====================================================================
+         PAGE 7: 導覽路線規劃 — 縱谷生態文化建議路徑 (STEPPED SAFE SILHOUETTE)
+         ===================================================================== */
       {
         id: 7,
         shortTitle: '路線規劃',
-        fullTitle: '頁 7｜導覽路線規劃：縱谷生態文化建議路徑',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[34px] pb-[42px] px-[42px] relative z-10">
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[44px] pb-[44px] px-[32px]">
             <!-- Header -->
-            <div class="text-center max-w-[340px] mx-auto mb-1.5">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">07</span> 頁 7｜導覽路線規劃</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">慢旅</span>
+            <div class="w-[244px] text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="font-caveat text-[11.5px] font-bold text-terrace">PAGE 07 · ROUTE MAP</span>
+                <span class="hand-seal" style="width:24px;height:22px;font-size:9px;">漫遊</span>
               </div>
-              <h2 class="font-wenkai font-bold text-[20px] text-pine leading-tight">
-                縱谷生態文化建議路徑
+              <h2 class="font-wenkai font-bold text-[18.5px] text-pine leading-[1.25]">
+                導覽路線規劃<br/>縱谷生態文化建議路徑
               </h2>
             </div>
 
-            <!-- Hand-Drawn Treasure / Nature Trail Map with 6 Illustrated Mini-Landmarks -->
-            <div class="relative w-full my-0.5">
-              <svg viewBox="0 0 456 176" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Soft Watercolor Map Parchment -->
-                <path d="M18,14 Q138,4 234,10 Q344,4 438,16 Q452,88 440,162 Q330,174 226,168 Q114,174 16,160 Q4,88 18,14 Z"
-                      fill="#F6EEDC" stroke="#312B24" stroke-width="1.3" opacity="0.96"/>
-                <!-- Watercolor Terrain Blobs -->
-                <ellipse cx="92" cy="54" rx="68" ry="28" fill="#D8E8D2" opacity="0.72" filter="url(#wc-wash)"/>
-                <ellipse cx="348" cy="54" rx="76" ry="30" fill="#CFE2EB" opacity="0.72" filter="url(#wc-wash)"/>
-                <ellipse cx="222" cy="126" rx="114" ry="30" fill="#F2DFB4" opacity="0.62" filter="url(#wc-wash)"/>
+            <!-- Hand-Drawn Treasure Map SVG -->
+            <div class="relative w-[368px]">
+              <div class="washi-tape washi-green w-16 -top-2 left-16 -rotate-2"></div>
+              <div class="illus-frame h-[160px]" style="border-radius: 30px 30px 18px 18px;">
+                <svg viewBox="0 0 416 176" class="w-full h-full">
+                  <rect width="416" height="176" fill="#f7f0de" />
+                  <rect width="416" height="176" fill="url(#stipple-dots)" />
 
-                <!-- Winding Hand-Drawn Trail Path (1 -> 2 -> 3 -> 4 -> 5 -> 6) -->
-                <path d="M70,56 C126,30 176,30 230,48 C286,66 328,32 384,54 C418,68 410,116 356,126 C296,138 256,114 214,128 C168,142 126,138 82,126"
-                      stroke="#7A5B41" stroke-width="2.6" stroke-dasharray="6 5" stroke-linecap="round"/>
+                  <g transform="translate(378, 30)" stroke="#6e5844" stroke-width="1" fill="none" opacity="0.7">
+                    <circle cx="0" cy="0" r="14" />
+                    <path d="M0 -18 L0 18 M-18 0 L18 0" />
+                    <polygon points="0,-13 3,-3 0,-5 -3,-3" fill="#b64336" stroke="none" />
+                    <text x="0" y="-19" text-anchor="middle" font-size="7" font-weight="700" fill="#b64336">N</text>
+                  </g>
 
-                <!-- Station 1: 農會 (Mini Roof Landmark) -->
-                <g transform="translate(70, 56)">
-                  <circle cx="0" cy="0" r="15" fill="#D8A23C" stroke="#312B24" stroke-width="1.3"/>
-                  <path d="M-7,1 L0,-6 L7,1 Z" fill="#FBF7EE"/>
-                  <rect x="-5" y="1" width="10" height="6" fill="#FBF7EE"/>
-                  <circle cx="-13" cy="-12" r="7.5" fill="#2D4B3B"/>
-                  <text x="-13" y="-9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FBF7EE" font-family="Caveat">1</text>
-                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">富里鄉農會</text>
-                </g>
+                  <path d="M22 145 Q130 92 246 118 T394 74 L394 176 L22 176 Z" fill="#8cae6e" opacity="0.16" filter="url(#wc-soft)" />
 
-                <!-- Station 2: 天空梯田 (Mini Terrace Curves) -->
-                <g transform="translate(230, 48)">
-                  <circle cx="0" cy="0" r="15" fill="#5C8A60" stroke="#312B24" stroke-width="1.3"/>
-                  <path d="M-8,4 Q0,-1 8,4 M-7,-1 Q0,-5 7,-1 M-5,-5 Q0,-8 5,-5" stroke="#FBF7EE" stroke-width="1.5" stroke-linecap="round"/>
-                  <circle cx="-13" cy="-12" r="7.5" fill="#2D4B3B"/>
-                  <text x="-13" y="-9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FBF7EE" font-family="Caveat">2</text>
-                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">天空梯田</text>
-                </g>
+                  <path
+                    d="M52 54 Q112 24 176 42 Q244 62 308 42 Q358 28 342 88 Q326 138 258 128 Q192 118 144 134 Q96 150 64 120"
+                    fill="none"
+                    stroke="#b87638"
+                    stroke-width="2.6"
+                    stroke-dasharray="6 5"
+                    stroke-linecap="round"
+                  />
 
-                <!-- Station 3: 水圳峽谷 (Mini Gorge & Water) -->
-                <g transform="translate(384, 54)">
-                  <circle cx="0" cy="0" r="15" fill="#6A92A6" stroke="#312B24" stroke-width="1.3"/>
-                  <path d="M-7,-6 L-3,6 M7,-6 L3,6 M-2,2 Q0,0 2,2" stroke="#FBF7EE" stroke-width="1.6" stroke-linecap="round"/>
-                  <circle cx="-13" cy="-12" r="7.5" fill="#2D4B3B"/>
-                  <text x="-13" y="-9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FBF7EE" font-family="Caveat">3</text>
-                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">浮圳・小天祥</text>
-                </g>
+                  <g font-family="LXGW WenKai TC" font-weight="700" font-size="9.5" text-anchor="middle">
+                    <circle cx="52" cy="54" r="11" fill="#2c4a3b" stroke="#fbf7ee" stroke-width="2" />
+                    <text x="52" y="57.5" fill="#fbf7ee">1</text>
+                    <text x="56" y="78" fill="#2c4a3b">農會形象館</text>
 
-                <!-- Station 4: 田螺濕地 (Mini Snail Spiral) -->
-                <g transform="translate(356, 126)">
-                  <circle cx="0" cy="0" r="15" fill="#5C8A60" stroke="#312B24" stroke-width="1.3"/>
-                  <path d="M-5,4 C-6,-4 3,-7 6,-2 C8,2 4,6 -1,5 C-3,4 -2,0 1,0" stroke="#FBF7EE" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-                  <circle cx="-13" cy="-12" r="7.5" fill="#2D4B3B"/>
-                  <text x="-13" y="-9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FBF7EE" font-family="Caveat">4</text>
-                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">哈雷復育田</text>
-                </g>
+                    <circle cx="176" cy="42" r="11" fill="#5e8458" stroke="#fbf7ee" stroke-width="2" />
+                    <text x="176" y="45.5" fill="#fbf7ee">2</text>
+                    <text x="176" y="66" fill="#2c4a3b">天空梯田</text>
 
-                <!-- Station 5: 崖上咖啡 (Mini Coffee Cup) -->
-                <g transform="translate(216, 126)">
-                  <circle cx="0" cy="0" r="15" fill="#7A5B41" stroke="#312B24" stroke-width="1.3"/>
-                  <path d="M-6,-2 L4,-2 L3,5 L-5,5 Z" fill="#FBF7EE"/>
-                  <path d="M4,-1 C7,-1 7,3 4,3 M-3,-5 L-2,-8 M1,-5 L2,-8" stroke="#FBF7EE" stroke-width="1.2" stroke-linecap="round"/>
-                  <circle cx="-13" cy="-12" r="7.5" fill="#2D4B3B"/>
-                  <text x="-13" y="-9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FBF7EE" font-family="Caveat">5</text>
-                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">崖上咖啡</text>
-                </g>
+                    <circle cx="308" cy="42" r="11" fill="#5e8458" stroke="#fbf7ee" stroke-width="2" />
+                    <text x="308" y="45.5" fill="#fbf7ee">3</text>
+                    <text x="308" y="66" fill="#2c4a3b">浮圳・小天祥</text>
 
-                <!-- Station 6: 音樂角 (Mini Musical Note) -->
-                <g transform="translate(82, 126)">
-                  <circle cx="0" cy="0" r="15" fill="#D37647" stroke="#312B24" stroke-width="1.3"/>
-                  <circle cx="-3" cy="4" r="2.5" fill="#FBF7EE"/>
-                  <path d="M-0.5,4 L-0.5,-6 L6,-4 L6,2" stroke="#FBF7EE" stroke-width="1.6" fill="none"/>
-                  <circle cx="4" cy="2" r="2.2" fill="#FBF7EE"/>
-                  <circle cx="-13" cy="-12" r="7.5" fill="#2D4B3B"/>
-                  <text x="-13" y="-9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FBF7EE" font-family="Caveat">6</text>
-                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">文化音樂角</text>
-                </g>
+                    <circle cx="330" cy="112" r="11" fill="#d5a13d" stroke="#fbf7ee" stroke-width="2" />
+                    <text x="330" y="115.5" fill="#2d2924">4</text>
+                    <text x="330" y="137" fill="#2c4a3b">哈雷復育田</text>
 
-                <!-- Cute Hand-Drawn Compass -->
-                <g transform="translate(426, 148)" opacity="0.65">
-                  <circle cx="0" cy="0" r="10" stroke="#7A5B41" stroke-width="1.1"/>
-                  <path d="M0,-8 L2.2,0 L0,8 L-2.2,0 Z" fill="#B84334"/>
-                  <text x="0" y="-12" text-anchor="middle" font-size="7.5" fill="#7A5B41" font-weight="700">N</text>
-                </g>
-              </svg>
-            </div>
+                    <circle cx="212" cy="126" r="11" fill="#b87638" stroke="#fbf7ee" stroke-width="2" />
+                    <text x="212" y="129.5" fill="#fbf7ee">5</text>
+                    <text x="212" y="150" fill="#2c4a3b">崖上咖啡</text>
 
-            <!-- 6 Irregular Handmade Notebook Sticky-Note Itinerary Cards (取代生硬表格) -->
-            <div class="grid grid-cols-2 gap-2.5 mt-2">
-              <!-- Card 1 -->
-              <div class="relative bg-paper/90 border border-gold/55 rounded-[14px_18px_15px_12px] px-2.5 py-2 shadow-sm -rotate-[0.6deg]">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
-                  <span class="font-wenkai font-bold text-[11px] text-gold">第一站</span>
-                  <span class="font-klee text-[10px] px-1.5 py-0.2 rounded-full bg-gold/15 text-earth font-bold">40 分鐘</span>
-                </div>
-                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">富里鄉農會形象館 / 展售中心</p>
-                <p class="font-klee text-[10.5px] text-ink/90 leading-snug mt-0.5">產地生態米導覽、在地友善農產認識</p>
-              </div>
-
-              <!-- Card 2 -->
-              <div class="relative bg-paperWarm/85 border border-terrace/45 rounded-[18px_13px_16px_14px] px-2.5 py-2 shadow-sm rotate-[0.7deg]">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
-                  <span class="font-wenkai font-bold text-[11px] text-terrace">第二站</span>
-                  <span class="font-klee text-[10px] px-1.5 py-0.2 rounded-full bg-terrace/15 text-pine font-bold">60 分鐘</span>
-                </div>
-                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">吉拉米代部落・天空梯田</p>
-                <p class="font-klee text-[10.5px] text-ink/90 leading-snug mt-0.5">漫步石砌田埂、遠眺群山梯田景致</p>
-              </div>
-
-              <!-- Card 3 -->
-              <div class="relative bg-paperWarm/85 border border-mist/50 rounded-[16px_14px_18px_13px] px-2.5 py-2 shadow-sm rotate-[0.5deg]">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
-                  <span class="font-wenkai font-bold text-[11px] text-mist">第三站</span>
-                  <span class="font-klee text-[10px] px-1.5 py-0.2 rounded-full bg-mist/15 text-pine font-bold">50 分鐘</span>
-                </div>
-                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">日式浮圳導流渠・小天祥</p>
-                <p class="font-klee text-[10.5px] text-ink/90 leading-snug mt-0.5">崖壁水圳踏查、峽谷地質景觀觀察</p>
-              </div>
-
-              <!-- Card 4 -->
-              <div class="relative bg-paper/90 border border-terrace/45 rounded-[13px_17px_14px_16px] px-2.5 py-2 shadow-sm -rotate-[0.6deg]">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
-                  <span class="font-wenkai font-bold text-[11px] text-terrace">第四站</span>
-                  <span class="font-klee text-[10px] px-1.5 py-0.2 rounded-full bg-terrace/15 text-pine font-bold">40 分鐘</span>
-                </div>
-                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">哈雷生態復育田區</p>
-                <p class="font-klee text-[10.5px] text-ink/90 leading-snug mt-0.5">田螺復育生態解說、微型濕地觀察</p>
-              </div>
-
-              <!-- Card 5 (Slightly indented inward at bottom for rice-grain curve) -->
-              <div class="relative bg-paper/90 border border-earth/45 rounded-[17px_14px_15px_18px] px-2.5 py-2 shadow-sm -rotate-[0.5deg] ml-3">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
-                  <span class="font-wenkai font-bold text-[11px] text-earth">第五站</span>
-                  <span class="font-klee text-[10px] px-1.5 py-0.2 rounded-full bg-earth/15 text-earth font-bold">50 分鐘</span>
-                </div>
-                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">崖上咖啡</p>
-                <p class="font-klee text-[10.5px] text-ink/90 leading-snug mt-0.5">縱谷展望、在地手沖咖啡品飲與茶歇</p>
-              </div>
-
-              <!-- Card 6 -->
-              <div class="relative bg-paperWarm/85 border border-sunset/50 rounded-[14px_18px_18px_13px] px-2.5 py-2 shadow-sm rotate-[0.6deg] mr-3">
-                <div class="flex items-center justify-between gap-1 mb-0.5">
-                  <span class="font-wenkai font-bold text-[11px] text-sunset">第六站</span>
-                  <span class="font-klee text-[10px] px-1.5 py-0.2 rounded-full bg-sunset/15 text-sunset font-bold">40 分鐘</span>
-                </div>
-                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">文化音樂角（或預約展演）</p>
-                <p class="font-klee text-[10.5px] text-ink/90 leading-snug mt-0.5">聆聽在地創作者莫言音樂、手作體驗</p>
+                    <circle cx="88" cy="126" r="11" fill="#b64336" stroke="#fbf7ee" stroke-width="2" />
+                    <text x="88" y="129.5" fill="#fbf7ee">6</text>
+                    <text x="88" y="150" fill="#2c4a3b">文化音樂角</text>
+                  </g>
+                </svg>
               </div>
             </div>
 
-            <div class="mt-auto pt-2 text-center font-klee text-[11px] text-earth/85">
-              ✿ 建議安排一日慢旅，細細品味縱谷從晨霧到暮色的土地吟唱 ✿
+            <!-- 6 Stepped Sticky-Note Itinerary Cards Following the Rice Grain Contour -->
+            <div class="flex flex-col items-center gap-2 w-full">
+              <!-- Row 1: 412px (Mid-wide safe zone) -->
+              <div class="w-[412px] grid grid-cols-2 gap-2">
+                <div class="sketch-card px-2.5 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-wenkai font-bold text-[10.8px] text-pine">① 富里鄉農會形象館</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-gold/20 text-ochre flex-shrink-0">40分</span>
+                  </div>
+                  <p class="font-klee text-[9.8px] text-ink/85 mt-0.5 leading-snug">
+                    展售中心・產地生態米導覽、友善農產認識
+                  </p>
+                </div>
+
+                <div class="sketch-card px-2.5 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-wenkai font-bold text-[10.8px] text-pine">② 吉拉米代天空梯田</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-terrace/20 text-pine flex-shrink-0">60分</span>
+                  </div>
+                  <p class="font-klee text-[9.8px] text-ink/85 mt-0.5 leading-snug">
+                    漫步石砌田埂、遠眺群山層疊梯田景致
+                  </p>
+                </div>
+              </div>
+
+              <!-- Row 2: 404px (Mid safe zone) -->
+              <div class="w-[404px] grid grid-cols-2 gap-2">
+                <div class="sketch-card px-2.5 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-wenkai font-bold text-[10.8px] text-pine">③ 日式浮圳・小天祥</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-mist/25 text-pine flex-shrink-0">50分</span>
+                  </div>
+                  <p class="font-klee text-[9.8px] text-ink/85 mt-0.5 leading-snug">
+                    崖壁水圳導流渠踏查、峽谷地質景觀觀察
+                  </p>
+                </div>
+
+                <div class="sketch-card px-2.5 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-wenkai font-bold text-[10.8px] text-pine">④ 哈雷生態復育田區</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-terrace/20 text-pine flex-shrink-0">40分</span>
+                  </div>
+                  <p class="font-klee text-[9.8px] text-ink/85 mt-0.5 leading-snug">
+                    原生田螺復育生態解說、微型濕地觀察
+                  </p>
+                </div>
+              </div>
+
+              <!-- Row 3: 344px (Lower tapered safe zone) -->
+              <div class="w-[344px] grid grid-cols-2 gap-2">
+                <div class="sketch-card px-2.5 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-wenkai font-bold text-[10.5px] text-pine">⑤ 崖上咖啡</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-ochre/20 text-ochre flex-shrink-0">50分</span>
+                  </div>
+                  <p class="font-klee text-[9.6px] text-ink/85 mt-0.5 leading-snug">
+                    縱谷展望、手沖咖啡品飲茶歇
+                  </p>
+                </div>
+
+                <div class="sketch-card px-2.5 py-2">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-wenkai font-bold text-[10.5px] text-pine">⑥ 文化音樂角</span>
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-seal/15 text-seal flex-shrink-0">40分</span>
+                  </div>
+                  <p class="font-klee text-[9.6px] text-ink/85 mt-0.5 leading-snug">
+                    預約展演・聆聽莫言音樂手作
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Duration Pill in Bottom Safe Zone -->
+            <div class="w-[244px] text-center px-3 py-1 rounded-full bg-pine/10 border border-pine/25 text-[10.5px] font-wenkai font-bold text-pine">
+              建議全日慢遊：約 4.5 ～ 5 小時
             </div>
           </div>
         `,
       },
 
-      // =========================================================================
-      // PAGE 8｜封底：綠色旅人守則與旅行資訊
-      // =========================================================================
+      /* =====================================================================
+         PAGE 8: 封底 — 綠色旅人守則與旅行資訊 (TWO REAL QR CODES)
+         ===================================================================== */
       {
         id: 8,
         shortTitle: '封底資訊',
-        fullTitle: '頁 8｜封底：綠色旅人守則與旅行資訊',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[36px] pb-[42px] px-[48px] relative z-10 justify-between">
+        html: `
+          <div class="relative w-full h-full flex flex-col items-center justify-between pt-[44px] pb-[44px] px-[32px]">
             <!-- Header -->
-            <div class="text-center max-w-[330px] mx-auto">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">08</span> 頁 8｜封底</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">永續</span>
+            <div class="w-[244px] text-center">
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <span class="font-caveat text-[11.5px] font-bold text-terrace">PAGE 08 · LEAVE NO TRACE</span>
+                <span class="hand-seal" style="width:24px;height:22px;font-size:9px;">共好</span>
               </div>
-              <h2 class="font-wenkai font-bold text-[20.5px] text-pine leading-tight">
-                綠色旅人守則與旅行資訊
+              <h2 class="font-wenkai font-bold text-[18.5px] text-pine leading-[1.25]">
+                綠色旅人守則<br/>與旅行服務資訊
               </h2>
             </div>
 
-            <!-- Three Delicate Circular Watercolor Botanical Badges -->
-            <div class="grid grid-cols-3 gap-3 my-1">
-              <!-- Badge 1: 護水巡田 (步道鞋印 + 潔淨水滴) -->
-              <div class="flex flex-col items-center text-center">
-                <svg viewBox="0 0 86 86" class="w-[74px] h-[74px]" fill="none">
-                  <circle cx="43" cy="43" r="38" fill="#E2EEF2" stroke="#312B24" stroke-width="1.3" stroke-dasharray="5 3"/>
-                  <!-- Water Drop -->
-                  <path d="M54,20 C54,20 44,32 44,39 C44,44.5 48.5,49 54,49 C59.5,49 64,44.5 64,39 C64,32 54,20 54,20 Z"
-                        fill="#6A92A6" stroke="#312B24" stroke-width="1.2"/>
-                  <circle cx="50" cy="36" r="2" fill="#FFFFFF" opacity="0.85"/>
-                  <!-- Dedicated Trail Footprints (步道鞋印) -->
-                  <ellipse cx="29" cy="40" rx="5.5" ry="9" transform="rotate(-14 29 40)" fill="#7A5B41" stroke="#312B24" stroke-width="1.1"/>
-                  <ellipse cx="31" cy="54" rx="4.2" ry="4.5" transform="rotate(-14 31 54)" fill="#7A5B41" stroke="#312B24" stroke-width="1.1"/>
-                  <path d="M22,64 Q43,58 64,64" stroke="#5C8A60" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <span class="font-wenkai text-[11.5px] font-bold text-pine mt-0.5">護水巡田</span>
-              </div>
+            <!-- Leave No Trace Three Hand-Drawn Badges (Upper-Mid Safe Zone: 356px) -->
+            <div class="sketch-card w-[356px] px-3 py-2.5">
+              <h3 class="hand-sec-title text-[12.5px] mb-1.5">綠色旅行守則（Leave No Trace）</h3>
+              <div class="grid grid-cols-3 gap-1.5 text-center">
+                <div class="bg-paper/90 border border-mist/35 rounded-[12px] p-1.5">
+                  <svg viewBox="0 0 44 44" class="w-8 h-8 mx-auto mb-0.5">
+                    <circle cx="22" cy="22" r="20" fill="#e1eff2" stroke="#5b8896" stroke-width="1.4" />
+                    <path d="M22 10 Q31 21 31 27 A9 9 0 0 1 13 27 Q13 21 22 10 Z" fill="#6fa8b8" stroke="#2c4a3b" stroke-width="1.2" />
+                    <path d="M18 27 Q20 31 24 30" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" />
+                  </svg>
+                  <p class="font-wenkai font-bold text-[10.5px] text-pine">護水巡田</p>
+                  <p class="font-klee text-[9px] text-ink/85 leading-snug mt-0.5">
+                    走專用步道，勿踩田埂與污染水源
+                  </p>
+                </div>
 
-              <!-- Badge 2: 生態共存 (放大鏡觀察田螺不捕捉) -->
-              <div class="flex flex-col items-center text-center">
-                <svg viewBox="0 0 86 86" class="w-[74px] h-[74px]" fill="none">
-                  <circle cx="43" cy="43" r="38" fill="#E3EFE2" stroke="#312B24" stroke-width="1.3" stroke-dasharray="5 3"/>
-                  <!-- Magnifier Ring -->
-                  <circle cx="39" cy="40" r="20" fill="#FBF7EE" stroke="#5C8A60" stroke-width="2.2"/>
-                  <line x1="53" y1="54" x2="64" y2="65" stroke="#7A5B41" stroke-width="4.5" stroke-linecap="round"/>
-                  <!-- Cute Native Snail Inside -->
-                  <ellipse cx="38" cy="47" rx="11" ry="3.6" fill="#C9B38D" stroke="#312B24" stroke-width="1"/>
-                  <path d="M35,45 C33,36 42,31 48,35 C52,38 51,45 43,47 Z" fill="#8A6943" stroke="#312B24" stroke-width="1.1"/>
-                  <path d="M39,42 C39,38 44,37 46,40" stroke="#312B24" stroke-width="1"/>
-                  <path d="M29,45 L26,41 M32,44 L30,39" stroke="#312B24" stroke-width="1" stroke-linecap="round"/>
-                </svg>
-                <span class="font-wenkai text-[11.5px] font-bold text-pine mt-0.5">生態共存</span>
-              </div>
+                <div class="bg-paper/90 border border-terrace/35 rounded-[12px] p-1.5">
+                  <svg viewBox="0 0 44 44" class="w-8 h-8 mx-auto mb-0.5">
+                    <circle cx="22" cy="22" r="20" fill="#e6f0e1" stroke="#5e8458" stroke-width="1.4" />
+                    <path d="M13 29 Q22 25 32 29" fill="none" stroke="#4a3c2d" stroke-width="1.8" stroke-linecap="round" />
+                    <path d="M16 27 C14 17, 25 12, 30 16 C33 19, 31 27, 21 28 Z" fill="#8cae6e" stroke="#2c4a3b" stroke-width="1.2" />
+                  </svg>
+                  <p class="font-wenkai font-bold text-[10.5px] text-pine">生態共存</p>
+                  <p class="font-klee text-[9px] text-ink/85 leading-snug mt-0.5">
+                    遇田螺昆蟲純觀察、不捕捉帶走
+                  </p>
+                </div>
 
-              <!-- Badge 3: 減塑減碳 (環保水壺餐具與綠葉) -->
-              <div class="flex flex-col items-center text-center">
-                <svg viewBox="0 0 86 86" class="w-[74px] h-[74px]" fill="none">
-                  <circle cx="43" cy="43" r="38" fill="#F6ECD5" stroke="#312B24" stroke-width="1.3" stroke-dasharray="5 3"/>
-                  <!-- Eco Reusable Bottle -->
-                  <rect x="27" y="29" width="18" height="34" rx="5.5" fill="#5C8A60" stroke="#312B24" stroke-width="1.3"/>
-                  <rect x="30" y="22" width="12" height="7" rx="2" fill="#D8A23C" stroke="#312B24" stroke-width="1.2"/>
-                  <!-- Reusable Wooden Spoon & Leaf -->
-                  <line x1="55" y1="36" x2="55" y2="62" stroke="#7A5B41" stroke-width="2.4" stroke-linecap="round"/>
-                  <ellipse cx="55" cy="31" rx="4.5" ry="6.5" fill="#C89E68" stroke="#312B24" stroke-width="1.1"/>
-                  <path d="M44,54 C52,52 57,44 53,38 C46,40 42,47 44,54 Z" fill="#8BB576" stroke="#312B24" stroke-width="1.1"/>
-                </svg>
-                <span class="font-wenkai text-[11.5px] font-bold text-pine mt-0.5">減塑減碳</span>
+                <div class="bg-paper/90 border border-gold/45 rounded-[12px] p-1.5">
+                  <svg viewBox="0 0 44 44" class="w-8 h-8 mx-auto mb-0.5">
+                    <circle cx="22" cy="22" r="20" fill="#f7eed8" stroke="#b87638" stroke-width="1.4" />
+                    <rect x="17" y="15" width="10" height="19" rx="3" fill="#d5a13d" stroke="#4a3c2d" stroke-width="1.2" />
+                    <rect x="19" y="11" width="6" height="4" rx="1" fill="#6e5844" />
+                    <path d="M22 21 Q25 24 22 27 Q19 24 22 21 Z" fill="#fbf7ee" />
+                  </svg>
+                  <p class="font-wenkai font-bold text-[10.5px] text-pine">減塑減碳</p>
+                  <p class="font-klee text-[9px] text-ink/85 leading-snug mt-0.5">
+                    自備水壺餐具，隨身帶走廢棄物
+                  </p>
+                </div>
               </div>
             </div>
 
-            <!-- Organic Note Block 1: Leave No Trace -->
-            <div class="organic-note">
-              <h3 class="hand-sec-title">綠色旅行守則（Leave No Trace）</h3>
-              <ul class="hand-list">
-                <li><strong>護水巡田：</strong>參觀梯田與水圳時請走專用步道，勿踩踏田埂邊坡及污染渠道水源。</li>
-                <li><strong>生態共存：</strong>遇見田螺、兩棲昆蟲請純觀察、不捕捉、不帶走。</li>
-                <li><strong>減塑減碳：</strong>自備環保水壺與餐具，隨身帶走旅行廢棄物。</li>
-              </ul>
+            <!-- Service & Transportation Info Card (Widest Mid Safe Zone: 396px) -->
+            <div class="sketch-card w-[396px] px-4 py-2.5">
+              <h3 class="hand-sec-title text-[12.5px] mb-1.5">服務與交通指南</h3>
+              <dl class="space-y-1 font-klee text-[10.8px] text-ink/90 leading-snug">
+                <div class="flex gap-2">
+                  <dt class="font-wenkai font-bold text-pine w-[62px] flex-shrink-0">指導單位</dt>
+                  <dd>農業部農村發展及審計署</dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="font-wenkai font-bold text-pine w-[62px] flex-shrink-0">主辦單位</dt>
+                  <dd>花蓮縣富里鄉農會</dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="font-wenkai font-bold text-pine w-[62px] flex-shrink-0">服務專線</dt>
+                  <dd>（03）882-1705</dd>
+                </div>
+                <div class="flex gap-2">
+                  <dt class="font-wenkai font-bold text-pine w-[62px] flex-shrink-0">地　　址</dt>
+                  <dd>花蓮縣富里鄉羅山村9鄰東湖6號</dd>
+                </div>
+              </dl>
             </div>
 
-            <!-- Dashed Notebook Box: Service & Transport Guide + Vermilion Fuli Seal -->
-            <div class="relative organic-note-alt mx-2">
-              <div class="red-stamp absolute top-3 right-3.5 px-1.5 py-1 text-[11px]">
-                富里
-              </div>
-              <h3 class="hand-sec-title">服務與交通指南</h3>
-              <div class="font-klee text-[11.5px] leading-[1.55] text-ink space-y-0.5 pr-9">
-                <p><strong class="font-wenkai text-earth">指導單位：</strong>農業部農村發展及審計署</p>
-                <p><strong class="font-wenkai text-earth">主辦單位：</strong>花蓮縣富里鄉農會</p>
-                <p><strong class="font-wenkai text-earth">服務專線：</strong>（03）882-1705</p>
-                <p><strong class="font-wenkai text-earth">地址：</strong>花蓮縣富里鄉羅山村9鄰東湖6號</p>
+            <!-- Official QR Code Block (Positioned comfortably inside 335px safe zone) -->
+            <div class="w-[292px] mx-auto">
+              <div class="grid grid-cols-2 gap-3 text-center">
+                <a
+                  href="https://www.facebook.com/Fulifarmersassociation"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onclick="event.stopPropagation()"
+                  class="group relative block bg-paper/95 border border-earth/30 rounded-[14px_16px_14px_16px] px-2 pt-2 pb-1.5 shadow-sm hover:-translate-y-0.5 hover:border-terrace/60 transition-all focus:outline-none"
+                  title="點擊或掃描前往富里鄉農會 FB 粉專"
+                >
+                  <div class="washi-tape washi-mist w-11 -top-1.5 left-1/2 -translate-x-1/2 -rotate-2" style="height: 10px;"></div>
+                  <div
+                    class="qr-canvas-box group-hover:scale-105 transition-transform"
+                    data-qr-url="https://www.facebook.com/Fulifarmersassociation"
+                    aria-label="富里鄉農會 FB 粉專 QR Code"
+                  ></div>
+                  <span class="block font-wenkai text-[10.5px] font-bold text-pine mt-1 leading-tight">富里鄉農會 FB 粉專</span>
+                  <span class="block font-klee text-[9px] text-earth/85 mt-0.5">掃描或點擊前往</span>
+                </a>
+
+                <a
+                  href="https://www.fulifa.com.tw/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onclick="event.stopPropagation()"
+                  class="group relative block bg-paper/95 border border-earth/30 rounded-[16px_14px_16px_14px] px-2 pt-2 pb-1.5 shadow-sm hover:-translate-y-0.5 hover:border-gold/70 transition-all focus:outline-none"
+                  title="點擊或掃描前往富里鄉農會官網"
+                >
+                  <div class="washi-tape washi-gold w-11 -top-1.5 left-1/2 -translate-x-1/2 rotate-2" style="height: 10px;"></div>
+                  <div
+                    class="qr-canvas-box group-hover:scale-105 transition-transform"
+                    data-qr-url="https://www.fulifa.com.tw/"
+                    aria-label="富里鄉農會官網 QR Code"
+                  ></div>
+                  <span class="block font-wenkai text-[10.5px] font-bold text-pine mt-1 leading-tight">富里鄉農會官網</span>
+                  <span class="block font-klee text-[9px] text-earth/85 mt-0.5">掃描或點擊前往</span>
+                </a>
               </div>
             </div>
 
-            <!-- Official QR Code Block (Narrow Bottom Safe Zone ~280px) -->
-            <div class="w-[290px] mx-auto pt-1">
-              <div class="grid grid-cols-3 gap-2 text-center">
-                <button
-                  type="button"
-                  onclick="showToast('［富里農會官網］探索花蓮縣富里鄉農會最新活動與在地風土')"
-                  class="group focus:outline-none"
-                >
-                  <div class="transition-transform group-hover:scale-105">
-                    ${makeHandDrawnQR(1, '#5C8A60')}
-                  </div>
-                  <span class="block font-wenkai text-[10px] font-bold text-pine mt-1">［富里農會官網］</span>
-                </button>
-
-                <button
-                  type="button"
-                  onclick="showToast('［預約深度導覽］歡迎電洽（03）882-1705 預約富里文化生態導覽')"
-                  class="group focus:outline-none"
-                >
-                  <div class="transition-transform group-hover:scale-105">
-                    ${makeHandDrawnQR(2, '#D8A23C')}
-                  </div>
-                  <span class="block font-wenkai text-[10px] font-bold text-pine mt-1">［預約深度導覽］</span>
-                </button>
-
-                <button
-                  type="button"
-                  onclick="showToast('［農產商城］選購正宗富麗米與在地綠色友善農產')"
-                  class="group focus:outline-none"
-                >
-                  <div class="transition-transform group-hover:scale-105">
-                    ${makeHandDrawnQR(3, '#D37647')}
-                  </div>
-                  <span class="block font-wenkai text-[10px] font-bold text-pine mt-1">［農產商城］</span>
-                </button>
-              </div>
+            <div class="font-wenkai text-[10.5px] text-earth/80 w-[190px] text-center">
+              花蓮縣富里鄉農會 敬邀漫遊
             </div>
           </div>
         `,
       },
     ];
 
-    // =========================================================================
-    // STATE & INTERACTION ENGINE
-    // =========================================================================
-    let currentView = 'overview'; // 'overview' | 'single'
-    let currentPageIndex = 0;     // 0..7
-    let currentZoom = 100;        // 80 | 100 | 120
-    let toastTimer = null;
+    /* =======================================================================
+       STATE & RENDER ENGINE
+       ======================================================================= */
+    const state = {
+      mode: 'overview', // 'overview' | 'single'
+      currentPage: 0, // 0..7
+      zoom: 1, // 0.8 | 1 | 1.2
+    };
 
     /**
-     * Wraps a page inside the proportional 540x780 rice-grain scaler
+     * Generates the double hand-drawn ink outline SVG for each rice grain
      */
-    function createRiceGrainElement(page, options = {}) {
-      const { clickable = false, showSeam = false, shadeClass = '', animate = false } = options;
-
-      const wrapper = document.createElement('div');
-      wrapper.className = `relative ${animate ? 'animate-page-in' : ''}`;
-
-      const cardClasses = [
-        'rice-card-wrap',
-        clickable ? 'overview-clickable' : '',
-        shadeClass,
-      ].join(' ');
-
-      wrapper.innerHTML = `
-        <div class="${cardClasses}" ${clickable ? `onclick="openSinglePage(${page.id - 1})"` : ''}>
-          <div class="grain-scaler" data-scaler="true">
-            <div class="grain-stage">
-              <article class="rice-grain-body" aria-label="${page.fullTitle}">
-                ${page.renderContent()}
-              </article>
-              ${getRiceGrainFrameSVG()}
-            </div>
-          </div>
-          ${clickable ? `
-            <div class="hover-hint no-print">
-              <span class="px-3.5 py-1 rounded-full bg-pine/92 text-paper text-xs font-bold shadow-md tracking-wider whitespace-nowrap border border-gold/40">
-                點擊放大細覽・頁 ${page.id}
-              </span>
-            </div>
-          ` : ''}
-        </div>
-        ${showSeam ? '<div class="fold-seam no-print" aria-hidden="true"></div>' : ''}
+    function getRiceBorderSVG() {
+      return `
+        <svg class="grain-border-svg" viewBox="0 0 540 780" aria-hidden="true">
+          <!-- Outer soft paper rim -->
+          <path
+            d="M 270 14
+               C 350 14, 415 48, 456 122
+               C 502 204, 526 300, 526 402
+               C 526 520, 496 632, 438 702
+               C 392 752, 336 768, 270 768
+               C 204 768, 148 752, 102 702
+               C 44 632, 14 520, 14 402
+               C 14 300, 38 204, 84 122
+               C 125 48, 190 14, 270 14 Z"
+            fill="none"
+            stroke="#3d342a"
+            stroke-width="2.4"
+            opacity="0.82"
+            filter="url(#ink-wobble)"
+          />
+          <!-- Inner dashed sketchbook frame -->
+          <path
+            d="M 270 23
+               C 345 23, 407 55, 447 127
+               C 491 207, 515 301, 515 402
+               C 515 517, 486 626, 430 694
+               C 386 742, 333 757, 270 757
+               C 207 757, 154 742, 110 694
+               C 54 626, 25 517, 25 402
+               C 25 301, 49 207, 93 127
+               C 133 55, 195 23, 270 23 Z"
+            fill="none"
+            stroke="#8a745b"
+            stroke-width="1.2"
+            stroke-dasharray="7 5"
+            opacity="0.58"
+          />
+        </svg>
       `;
-
-      return wrapper;
     }
 
     /**
-     * Scales every 540x780 logical rice-grain stage proportionally to its parent width
+     * Builds a single scaled rice-grain DOM node for a given page object
+     */
+    function createRiceGrainElement(page, options = {}) {
+      const { clickable = false, showSeam = false, shadeClass = '' } = options;
+
+      const outer = document.createElement('div');
+      outer.className = `relative w-full ${clickable ? 'grain-clickable' : ''}`;
+
+      const scaler = document.createElement('div');
+      scaler.className = 'grain-scaler';
+
+      const canvas = document.createElement('div');
+      canvas.className = `grain-canvas ${shadeClass}`;
+
+      canvas.innerHTML = `
+        <div class="grain-shadow">
+          <div class="grain-clip-body">${page.html}</div>
+          ${getRiceBorderSVG()}
+        </div>
+      `;
+
+      scaler.appendChild(canvas);
+      outer.appendChild(scaler);
+
+      if (showSeam) {
+        const seam = document.createElement('div');
+        seam.className = 'fold-seam hidden lg:flex';
+        outer.appendChild(seam);
+      }
+
+      if (clickable) {
+        outer.setAttribute('role', 'button');
+        outer.setAttribute('tabindex', '0');
+        outer.setAttribute('aria-label', `開啟第 ${page.id} 頁：${page.shortTitle}`);
+        const openPage = () => {
+          state.currentPage = page.id - 1;
+          setViewMode('single');
+        };
+        outer.addEventListener('click', openPage);
+        outer.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPage();
+          }
+        });
+      }
+
+      return outer;
+    }
+
+    /**
+     * Scales every 540x780 logical rice-grain canvas to match its responsive container width
      */
     function rescaleAllGrains() {
-      const scalers = document.querySelectorAll('[data-scaler="true"]');
+      const scalers = document.querySelectorAll('.grain-scaler');
       scalers.forEach((scaler) => {
+        const canvas = scaler.querySelector('.grain-canvas');
+        if (!canvas) return;
         const width = scaler.getBoundingClientRect().width;
         if (width > 0) {
           const scale = width / 540;
-          const stage = scaler.querySelector('.grain-stage');
-          if (stage) {
-            stage.style.transform = `scale(${scale})`;
+          canvas.style.transform = `scale(${scale})`;
+        }
+      });
+    }
+
+    /**
+     * Renders real scannable QR codes using qrcode.js with automatic API image fallback
+     */
+    function renderRealQRCodes(root = document) {
+      if (!root) return;
+      const targets = root.querySelectorAll('[data-qr-url]');
+      targets.forEach((el) => {
+        const url = el.getAttribute('data-qr-url');
+        if (!url) return;
+        el.innerHTML = '';
+
+        let rendered = false;
+        if (typeof window.QRCode === 'function') {
+          try {
+            new window.QRCode(el, {
+              text: url,
+              width: 128,
+              height: 128,
+              colorDark: '#2a3629',
+              colorLight: '#ffffff',
+              correctLevel: window.QRCode.CorrectLevel.M,
+            });
+            rendered = true;
+          } catch (err) {
+            rendered = false;
           }
+        }
+
+        if (!rendered) {
+          const img = document.createElement('img');
+          img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&color=2a3629&bgcolor=ffffff&data=${encodeURIComponent(url)}`;
+          img.alt = el.getAttribute('aria-label') || 'QR Code';
+          img.loading = 'lazy';
+          el.appendChild(img);
         }
       });
     }
@@ -1958,175 +1840,171 @@
         );
       });
 
+      renderRealQRCodes(document.getElementById('overview-view'));
       requestAnimationFrame(rescaleAllGrains);
     }
 
     /**
-     * Applies 80% / 100% / 120% zoom width in Single View
-     */
-    function setZoomLevel(level) {
-      currentZoom = level;
-      const container = document.getElementById('single-grain-container');
-      const targetMaxWidth = Math.round(540 * (level / 100));
-      container.style.maxWidth = `${targetMaxWidth}px`;
-
-      // Update button styles
-      [80, 100, 120].forEach((z) => {
-        const btn = document.getElementById(`zoom-${z}`);
-        if (!btn) return;
-        btn.className =
-          z === level
-            ? 'zoom-btn px-2.5 py-1 rounded-full text-xs font-bold bg-pine text-paper shadow-sm transition-all'
-            : 'zoom-btn px-2.5 py-1 rounded-full text-xs font-bold text-earth hover:text-pine transition-all';
-      });
-
-      // Rescale smoothly during and after CSS width transition
-      requestAnimationFrame(rescaleAllGrains);
-      setTimeout(rescaleAllGrains, 160);
-      setTimeout(rescaleAllGrains, 320);
-    }
-
-    /**
-     * Renders the active page in Single Reader Mode
+     * Renders the Single-Page Reader view
      */
     function renderSinglePage() {
-      const page = BROCHURE_PAGES[currentPageIndex];
       const container = document.getElementById('single-grain-container');
-      container.innerHTML = '';
-      container.appendChild(
-        createRiceGrainElement(page, {
-          clickable: false,
-          showSeam: false,
-          animate: true,
-        })
-      );
-
-      document.getElementById('single-page-label').textContent = page.fullTitle;
-      document.getElementById('single-page-counter').textContent = `${currentPageIndex + 1} / ${BROCHURE_PAGES.length}`;
-
-      const isFirst = currentPageIndex === 0;
-      const isLast = currentPageIndex === BROCHURE_PAGES.length - 1;
-      document.getElementById('btn-prev-desktop').disabled = isFirst;
-      document.getElementById('btn-next-desktop').disabled = isLast;
-      document.getElementById('btn-prev-mobile').disabled = isFirst;
-      document.getElementById('btn-next-mobile').disabled = isLast;
-
       const indicators = document.getElementById('page-indicators');
+      const page = BROCHURE_PAGES[state.currentPage];
+
+      // Apply zoom max-width
+      const targetMaxWidth = Math.round(540 * state.zoom);
+      container.style.maxWidth = `${targetMaxWidth}px`;
+
+      container.innerHTML = '';
+      const grain = createRiceGrainElement(page, { clickable: false });
+      grain.classList.add('animate-page-in');
+      container.appendChild(grain);
+
+      // Update page indicator pills
       indicators.innerHTML = '';
       BROCHURE_PAGES.forEach((p, idx) => {
-        const active = idx === currentPageIndex;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => {
-          currentPageIndex = idx;
-          renderSinglePage();
-        };
-        btn.className = active
-          ? 'px-3 py-1 rounded-full bg-pine text-paper text-xs font-bold shadow-sm transition-all'
-          : 'px-2.5 py-1 rounded-full text-earth hover:bg-gold/20 text-xs transition-all';
+        const isActive = idx === state.currentPage;
+        btn.className = isActive
+          ? 'px-3 py-1 rounded-full bg-pine text-paper font-wenkai text-xs font-bold shadow-sm transition-all'
+          : 'px-3 py-1 rounded-full bg-paper/90 border border-earth/25 text-earth hover:border-pine/50 hover:text-pine font-wenkai text-xs font-bold transition-all';
         btn.textContent = `${p.id}. ${p.shortTitle}`;
+        btn.addEventListener('click', () => {
+          state.currentPage = idx;
+          renderSinglePage();
+        });
         indicators.appendChild(btn);
       });
 
+      renderRealQRCodes(container);
       requestAnimationFrame(rescaleAllGrains);
     }
 
     /**
-     * Switches between 'overview' and 'single' views
+     * Switches between 'overview' and 'single' modes
      */
     function setViewMode(mode) {
-      currentView = mode;
+      state.mode = mode;
       const overviewEl = document.getElementById('overview-view');
       const singleEl = document.getElementById('single-view');
-      const btnOverview = document.getElementById('btn-overview');
-      const btnSingle = document.getElementById('btn-single');
+      const btnOverview = document.getElementById('btn-mode-overview');
+      const btnSingle = document.getElementById('btn-mode-single');
 
       if (mode === 'overview') {
         overviewEl.classList.remove('hidden');
         singleEl.classList.add('hidden');
-        btnOverview.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-pine text-paper shadow-sm';
-        btnSingle.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-earth hover:text-pine';
-        btnOverview.setAttribute('aria-selected', 'true');
-        btnSingle.setAttribute('aria-selected', 'false');
+        btnOverview.className =
+          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all bg-pine text-paper shadow-sm';
+        btnSingle.className =
+          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all text-earth hover:text-pine';
         requestAnimationFrame(rescaleAllGrains);
       } else {
         overviewEl.classList.add('hidden');
         singleEl.classList.remove('hidden');
-        btnSingle.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-pine text-paper shadow-sm';
-        btnOverview.className = 'px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 text-earth hover:text-pine';
-        btnSingle.setAttribute('aria-selected', 'true');
-        btnOverview.setAttribute('aria-selected', 'false');
-        setZoomLevel(currentZoom);
+        btnSingle.className =
+          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all bg-pine text-paper shadow-sm';
+        btnOverview.className =
+          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all text-earth hover:text-pine';
         renderSinglePage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
-    function openSinglePage(index) {
-      currentPageIndex = Math.max(0, Math.min(BROCHURE_PAGES.length - 1, index));
-      setViewMode('single');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    /**
+     * Navigates pages in single-page mode
+     */
+    function stepPage(delta) {
+      state.currentPage = (state.currentPage + delta + BROCHURE_PAGES.length) % BROCHURE_PAGES.length;
+      renderSinglePage();
     }
 
-    function navigatePage(delta) {
-      const next = currentPageIndex + delta;
-      if (next >= 0 && next < BROCHURE_PAGES.length) {
-        currentPageIndex = next;
-        renderSinglePage();
-      }
+    /**
+     * Updates zoom buttons styling and re-renders single page
+     */
+    function setZoom(zoomValue) {
+      state.zoom = zoomValue;
+      document.querySelectorAll('.zoom-btn').forEach((btn) => {
+        const val = parseFloat(btn.getAttribute('data-zoom'));
+        if (val === zoomValue) {
+          btn.className =
+            'zoom-btn px-2.5 py-1 rounded-full text-xs font-bold font-klee bg-pine text-paper shadow-sm transition-all';
+        } else {
+          btn.className =
+            'zoom-btn px-2.5 py-1 rounded-full text-xs font-bold font-klee text-earth hover:text-pine transition-all';
+        }
+      });
+      renderSinglePage();
     }
 
-    function handlePrint() {
-      if (currentView !== 'overview') {
-        setViewMode('overview');
-      }
-      setTimeout(() => {
-        rescaleAllGrains();
-        window.print();
-      }, 140);
-    }
-
-    function showToast(message) {
-      const toast = document.getElementById('toast-box');
-      toast.textContent = message;
-      toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
-        toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 3200);
-    }
-
-    // Keyboard navigation
-    document.addEventListener('keydown', (e) => {
-      if (currentView !== 'single') return;
-      if (e.key === 'ArrowRight') navigatePage(1);
-      else if (e.key === 'ArrowLeft') navigatePage(-1);
-      else if (e.key === 'Escape') setViewMode('overview');
-    });
-
-    // Touch swipe support for Single View
-    let touchStartX = 0;
-    const singleContainer = document.getElementById('single-grain-container');
-    singleContainer.addEventListener('touchstart', (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-    singleContainer.addEventListener('touchend', (e) => {
-      const diff = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(diff) > 45) {
-        navigatePage(diff < 0 ? 1 : -1);
-      }
-    }, { passive: true });
-
-    window.addEventListener('resize', () => requestAnimationFrame(rescaleAllGrains));
-    window.addEventListener('beforeprint', rescaleAllGrains);
-
-    window.addEventListener('DOMContentLoaded', () => {
+    /* =======================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ======================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
       renderOverview();
-      setTimeout(rescaleAllGrains, 120);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(rescaleAllGrains);
-      }
+
+      document.getElementById('btn-mode-overview').addEventListener('click', () => setViewMode('overview'));
+      document.getElementById('btn-mode-single').addEventListener('click', () => setViewMode('single'));
+      document.getElementById('btn-back-overview').addEventListener('click', () => setViewMode('overview'));
+      document.getElementById('btn-prev-page').addEventListener('click', () => stepPage(-1));
+      document.getElementById('btn-next-page').addEventListener('click', () => stepPage(1));
+
+      document.getElementById('btn-print').addEventListener('click', () => {
+        // Ensure overview grains are scaled cleanly before print dialog
+        const prevMode = state.mode;
+        if (prevMode !== 'overview') {
+          document.getElementById('overview-view').classList.remove('hidden');
+          rescaleAllGrains();
+        }
+        window.print();
+        if (prevMode !== 'overview') {
+          document.getElementById('overview-view').classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.zoom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const z = parseFloat(btn.getAttribute('data-zoom'));
+          if (!Number.isNaN(z)) setZoom(z);
+        });
+      });
+
+      // Keyboard navigation in single-page mode
+      document.addEventListener('keydown', (e) => {
+        if (state.mode !== 'single') return;
+        if (e.key === 'ArrowLeft') stepPage(-1);
+        if (e.key === 'ArrowRight') stepPage(1);
+        if (e.key === 'Escape') setViewMode('overview');
+      });
+
+      // Touch swipe navigation on mobile in single-page mode
+      let touchStartX = 0;
+      const stage = document.getElementById('single-grain-stage');
+      stage.addEventListener(
+        'touchstart',
+        (e) => {
+          if (e.changedTouches && e.changedTouches.length > 0) {
+            touchStartX = e.changedTouches[0].clientX;
+          }
+        },
+        { passive: true }
+      );
+      stage.addEventListener(
+        'touchend',
+        (e) => {
+          if (state.mode !== 'single' || !e.changedTouches || e.changedTouches.length === 0) return;
+          const deltaX = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            stepPage(deltaX < 0 ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
+
+      // Re-scale on window resize & beforeprint
+      window.addEventListener('resize', () => requestAnimationFrame(rescaleAllGrains));
+      window.addEventListener('beforeprint', rescaleAllGrains);
     });
   </script>
 </body>
