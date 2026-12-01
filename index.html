@@ -777,338 +777,22 @@
      */
     const BROCHURE_PAGES = [
       // =========================================================================
-      // PAGE 1｜封面：縱谷南端的米鄉之境
-      // =========================================================================
-      {
-        id: 1,
-        shortTitle: '封面',
-        fullTitle: '頁 1｜封面：縱谷南端的米鄉之境',
-        renderContent: () => `
-          <div class="flex flex-col h-full justify-between items-center text-center pt-[36px] pb-[42px] px-[44px] relative z-10">
-            <!-- Top Crown & Handwritten Title (Safe width ~310px) -->
-            <div class="w-[325px] mx-auto relative">
-              <div class="flex items-center justify-center gap-2 mb-2">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">01</span> 封面｜縱谷南端的米鄉之境</span>
-              </div>
-              <h2 class="font-wenkai font-bold text-[24px] leading-[1.32] text-pine tracking-wide">
-                縱谷南端的土地之音：<br/>富里鄉文化生態漫遊
-              </h2>
-              <!-- Hand-drawn wavy rice divider -->
-              <svg class="w-40 h-4 mx-auto my-1.5" viewBox="0 0 160 16" fill="none">
-                <path d="M12,8 Q45,3 80,8 T148,8" stroke="#D8A23C" stroke-width="1.6" stroke-linecap="round"/>
-                <circle cx="80" cy="8" r="2.6" fill="#B84334"/>
-              </svg>
-              <p class="font-klee text-[13.5px] font-semibold text-earth tracking-wide leading-snug">
-                從吉拉米代的天空梯田到水圳百年回響
-              </p>
-            </div>
-
-            <!-- High-Detail Watercolor & Ink Cover Illustration (Organic Watercolor Silhouette + Washi Tape) -->
-            <div class="relative w-[442px] my-1">
-              <!-- Decorative Washi Tape holding the illustration -->
-              <div class="washi-tape washi-gold w-24 -top-2 left-16 -rotate-6"></div>
-              <div class="washi-tape washi-green w-20 -bottom-2 right-16 rotate-3"></div>
-              <!-- Vermilion Stamp Accent -->
-              <div class="red-stamp absolute top-5 right-7 z-20 px-1.5 py-1 text-[11px] bg-paper/85">
-                富里<br/>米鄉
-              </div>
-
-              <svg viewBox="0 0 442 406" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="c1-sky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#D2E3EC"/>
-                    <stop offset="48%" stop-color="#F6EED9"/>
-                    <stop offset="100%" stop-color="#FBF7EE"/>
-                  </linearGradient>
-                  <linearGradient id="c1-mtn1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#537B8F"/>
-                    <stop offset="100%" stop-color="#87AAB8"/>
-                  </linearGradient>
-                  <linearGradient id="c1-mtn2" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#3A6351"/>
-                    <stop offset="100%" stop-color="#6B9876"/>
-                  </linearGradient>
-                  <linearGradient id="c1-gold" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#F1CD70"/>
-                    <stop offset="55%" stop-color="#DDA53F"/>
-                    <stop offset="100%" stop-color="#C48528"/>
-                  </linearGradient>
-                  <!-- Organic painterly blob mask -->
-                  <clipPath id="c1-blob">
-                    <path d="M221,10 C318,8 410,56 426,158 C442,256 416,356 322,388 C242,412 132,402 68,348 C6,296 2,172 34,98 C66,24 140,12 221,10 Z"/>
-                  </clipPath>
-                </defs>
-
-                <!-- Soft Watercolor Halo Behind Blob -->
-                <path d="M221,6 C322,4 416,54 432,160 C448,260 420,360 324,394 C240,418 128,408 62,352 C0,298 -4,170 30,94 C62,20 138,8 221,6 Z"
-                      fill="#E8DEC6" opacity="0.65" filter="url(#wc-wash)"/>
-
-                <g clip-path="url(#c1-blob)">
-                  <!-- Sky Watercolor Wash -->
-                  <rect x="0" y="0" width="442" height="406" fill="url(#c1-sky)"/>
-                  <!-- Morning Sun Glow -->
-                  <circle cx="318" cy="74" r="38" fill="#F6DC93" opacity="0.48" filter="url(#wc-wash)"/>
-                  <circle cx="318" cy="74" r="19" fill="#FFF7DF" opacity="0.88"/>
-
-                  <!-- Far Coastal Mountain Range Folds with Cross-Hatched Shaded Ridges -->
-                  <path d="M-10,168 Q56,74 128,110 Q188,44 260,96 Q326,56 452,144 L452,216 L-10,216 Z"
-                        fill="url(#c1-mtn1)" stroke="#312B24" stroke-width="1.4" stroke-linejoin="round"/>
-                  <!-- Cross-hatching shadows on mountain folds -->
-                  <path d="M128,110 Q112,142 86,174 L148,174 Z M260,96 Q244,132 232,168 L286,168 Z M326,80 Q348,122 384,158 L314,158 Z"
-                        fill="url(#hatch-dark)"/>
-                  <path d="M128,110 Q110,140 88,166 M188,68 Q208,110 228,148 M260,96 Q246,132 236,162 M326,80 Q346,118 378,146"
-                        stroke="#2D4B3B" stroke-width="1" opacity="0.52" stroke-linecap="round"/>
-
-                  <!-- Steaming Morning Valley Mist (縱谷晨霧) -->
-                  <g filter="url(#wc-wash)" opacity="0.78">
-                    <path d="M-10,166 Q84,136 176,160 Q268,182 362,146 Q408,132 452,152 L452,196 L-10,196 Z" fill="#FBF7EE"/>
-                    <path d="M22,152 Q110,132 194,150" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-                    <path d="M230,156 Q312,138 396,154" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
-                  </g>
-
-                  <!-- Mid Mountain Slope -->
-                  <path d="M-10,202 Q78,150 180,186 Q282,152 452,192 L452,248 L-10,248 Z"
-                        fill="url(#c1-mtn2)" stroke="#312B24" stroke-width="1.3"/>
-                  <path d="M40,174 Q82,190 120,216 M240,174 Q282,192 320,214" stroke="#2D4B3B" stroke-width="0.9" opacity="0.45"/>
-
-                  <!-- Mirror-Reflective Emerald Green Terraces (鏡面反光青綠梯田) -->
-                  <path d="M-10,236 Q104,202 224,226 Q336,244 452,216 L452,286 L-10,286 Z"
-                        fill="#78A773" stroke="#312B24" stroke-width="1.2"/>
-                  <!-- Mirror sky-reflection pools on terraces -->
-                  <path d="M32,238 Q126,216 218,232 Q178,244 96,246 Z" fill="#B5D4DC" opacity="0.75" stroke="#2D4B3B" stroke-width="0.9"/>
-                  <path d="M236,240 Q328,246 418,228 Q372,250 282,252 Z" fill="#B5D4DC" opacity="0.68" stroke="#2D4B3B" stroke-width="0.9"/>
-                  <path d="M-6,260 Q122,234 252,256 Q356,272 448,248" stroke="#2D4B3B" stroke-width="1.2" fill="none"/>
-
-                  <!-- Layered Golden Rice Waves (金黃稻浪) with Stippled Grain Texture -->
-                  <path d="M-10,278 Q112,248 242,272 Q358,292 452,264 L452,406 L-10,406 Z"
-                        fill="url(#c1-gold)" stroke="#312B24" stroke-width="1.4"/>
-                  <path d="M-10,278 Q112,248 242,272 Q358,292 452,264 L452,406 L-10,406 Z"
-                        fill="url(#stipple-gold)"/>
-                  <path d="M0,298 Q126,272 252,294 Q354,312 442,288" stroke="#7A5B41" stroke-width="1.2" opacity="0.68" fill="none"/>
-                  <path d="M0,320 Q138,296 266,318 Q366,334 442,312" stroke="#7A5B41" stroke-width="1.1" opacity="0.55" fill="none"/>
-
-                  <!-- Shimmering Irrigation Creek -->
-                  <path d="M126,228 Q162,246 138,272 Q112,302 158,334"
-                        stroke="#6A92A6" stroke-width="9" stroke-linecap="round" opacity="0.78"/>
-                  <path d="M126,228 Q162,246 138,272 Q112,302 158,334"
-                        stroke="#FBF7EE" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 7"/>
-
-                  <!-- Detailed Fuli Farmers' Association Classic Landmark (富里鄉農會經典地標) -->
-                  <g transform="translate(232, 290)">
-                    <!-- Main Architectural Facade -->
-                    <rect x="10" y="26" width="112" height="44" rx="2" fill="#FBF7EE" stroke="#312B24" stroke-width="1.5"/>
-                    <!-- Tile Pitched Roof with Timber Eaves -->
-                    <path d="M2,28 L66,4 L130,28 Z" fill="#C97246" stroke="#312B24" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M22,24 L66,10 L110,24" stroke="#FBF7EE" stroke-width="1.2" opacity="0.72"/>
-                    <path d="M14,28 L118,28" stroke="#7A5B41" stroke-width="2"/>
-                    <!-- Windows & Arched Entrance -->
-                    <rect x="22" y="38" width="16" height="18" rx="8" fill="#7CA3B5" stroke="#312B24" stroke-width="1.2"/>
-                    <line x1="30" y1="38" x2="30" y2="56" stroke="#FBF7EE" stroke-width="1"/>
-                    <rect x="54" y="35" width="24" height="35" rx="4" fill="#7A5B41" stroke="#312B24" stroke-width="1.3"/>
-                    <rect x="94" y="38" width="16" height="18" rx="8" fill="#7CA3B5" stroke="#312B24" stroke-width="1.2"/>
-                    <line x1="102" y1="38" x2="102" y2="56" stroke="#FBF7EE" stroke-width="1"/>
-                    <!-- Shrubbery -->
-                    <circle cx="8" cy="66" r="10" fill="#5C8A60" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="126" cy="64" r="11" fill="#4E7C53" stroke="#312B24" stroke-width="1.2"/>
-                  </g>
-
-                  <!-- Traditional Straw Sheaves & Foreground Swaying Rice Stalks (稻草意象) -->
-                  <g transform="translate(64, 308)">
-                    <path d="M10,48 L24,8 L38,48 Z" fill="#E8BA54" stroke="#312B24" stroke-width="1.4" stroke-linejoin="round"/>
-                    <path d="M15,24 L33,24 M13,34 L35,34" stroke="#7A5B41" stroke-width="1.5"/>
-                    <path d="M40,52 L56,14 L72,52 Z" fill="#D8A23C" stroke="#312B24" stroke-width="1.4" stroke-linejoin="round"/>
-                    <path d="M46,28 L66,28 M44,38 L68,38" stroke="#7A5B41" stroke-width="1.5"/>
-                  </g>
-                  <!-- Delicate Foreground Rice Ears -->
-                  <g stroke="#7A5B41" stroke-width="1.3" stroke-linecap="round">
-                    <path d="M36,388 Q48,348 70,330"/>
-                    <ellipse cx="66" cy="334" rx="6" ry="2.5" transform="rotate(-38 66 334)" fill="#F3CF72"/>
-                    <ellipse cx="56" cy="344" rx="6" ry="2.5" transform="rotate(-32 56 344)" fill="#E3B146"/>
-                    <path d="M402,388 Q390,348 368,332"/>
-                    <ellipse cx="372" cy="336" rx="6" ry="2.5" transform="rotate(38 372 336)" fill="#F3CF72"/>
-                    <ellipse cx="382" cy="346" rx="6" ry="2.5" transform="rotate(32 382 346)" fill="#E3B146"/>
-                  </g>
-
-                  <!-- Distant Birds -->
-                  <path d="M96,92 Q101,86 106,92 Q111,86 116,92" stroke="#312B24" stroke-width="1.3" stroke-linecap="round"/>
-                  <path d="M132,76 Q136,71 140,76 Q144,71 148,76" stroke="#312B24" stroke-width="1.1" stroke-linecap="round"/>
-                </g>
-
-                <!-- Hand-inked organic sketch border around artwork -->
-                <path d="M221,10 C318,8 410,56 426,158 C442,256 416,356 322,388 C242,412 132,402 68,348 C6,296 2,172 34,98 C66,24 140,12 221,10 Z"
-                      stroke="#312B24" stroke-width="1.5" stroke-dasharray="14 4 28 4" opacity="0.68" filter="url(#ink-wobble)"/>
-              </svg>
-            </div>
-
-            <!-- Cover Footer Info (Narrow Safe Zone ~290px) -->
-            <div class="w-[296px] mx-auto pt-1">
-              <div class="border-t border-dashed border-earth/40 w-36 mx-auto mb-2"></div>
-              <p class="font-wenkai text-[12.5px] font-bold text-pine tracking-wider leading-snug">
-                花蓮縣富里鄉農會 監製出版
-              </p>
-              <p class="font-klee text-[11.5px] text-earth tracking-widest mt-0.5">
-                永續生態・文化導覽專用
-              </p>
-            </div>
-          </div>
-        `,
-      },
-
-      // =========================================================================
-      // PAGE 2｜里山精神：吉拉米代與天空梯田
-      // =========================================================================
-      {
-        id: 2,
-        shortTitle: '里山精神',
-        fullTitle: '頁 2｜里山精神：吉拉米代與天空梯田',
-        renderContent: () => `
-          <div class="flex flex-col h-full pt-[36px] pb-[44px] px-[46px] relative z-10">
-            <!-- Header (Safe Width ~310px) -->
-            <div class="text-center max-w-[330px] mx-auto mb-2">
-              <div class="flex items-center justify-center gap-2 mb-1">
-                <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">02</span> 頁 2｜里山精神</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">里山</span>
-              </div>
-              <h2 class="font-wenkai font-bold text-[21px] text-pine leading-tight">
-                吉拉米代與天空梯田
-              </h2>
-            </div>
-
-            <!-- High-Detail Watercolor SVG: Ancient Tree Roots, Amis Huts, Stone Sky Terraces, Frog, Dragonfly -->
-            <div class="relative w-full my-1">
-              <div class="washi-tape washi-green w-16 -top-1.5 left-8 -rotate-6"></div>
-              <div class="washi-tape washi-gold w-14 -top-1 right-10 rotate-6"></div>
-              <svg viewBox="0 0 448 202" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="c2-sky" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#DCEAEF"/>
-                    <stop offset="100%" stop-color="#F7F0DF"/>
-                  </linearGradient>
-                  <clipPath id="c2-blob">
-                    <path d="M22,20 Q118,4 228,12 Q342,4 426,22 Q446,100 434,180 Q328,198 224,192 Q112,200 16,180 Q2,102 22,20 Z"/>
-                  </clipPath>
-                </defs>
-                <g clip-path="url(#c2-blob)">
-                  <rect x="0" y="0" width="448" height="202" fill="url(#c2-sky)"/>
-                  <!-- Misty Coastal Mountains with Hatching -->
-                  <path d="M0,92 Q92,32 194,72 Q302,24 448,76 L448,124 L0,124 Z" fill="#7D9FAB" opacity="0.62"/>
-                  <path d="M194,72 Q226,96 254,118 L172,118 Z M302,42 Q334,74 364,104 L286,104 Z" fill="url(#hatch-dark)"/>
-                  <!-- Soft Clouds -->
-                  <path d="M168,48 Q208,36 252,46 Q282,40 306,50" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.82" filter="url(#wc-wash)"/>
-
-                  <!-- Cascading Stone Sky Terraces with Sky Reflections -->
-                  <path d="M96,108 Q220,90 448,104 L448,202 L0,202 L0,130 Z" fill="#6F9D6F" stroke="#312B24" stroke-width="1.3"/>
-                  <!-- Water reflection pools -->
-                  <path d="M126,115 Q252,100 432,118 Q386,133 246,130 Q158,126 126,115 Z" fill="#A6CBD4" stroke="#312B24" stroke-width="1.1"/>
-                  <path d="M98,138 Q242,122 436,142 Q390,158 238,156 Q138,152 98,138 Z" fill="#7EA974" stroke="#312B24" stroke-width="1.1"/>
-                  <path d="M74,164 Q236,148 440,168 Q388,188 232,186 Q118,182 74,164 Z" fill="#9BBF82" stroke="#312B24" stroke-width="1.1"/>
-                  <!-- Detailed Stone Embankments (石砌田埂) -->
-                  <g fill="#A89A84" stroke="#312B24" stroke-width="0.9">
-                    <ellipse cx="164" cy="133" rx="6" ry="3.2"/>
-                    <ellipse cx="177" cy="134" rx="5.5" ry="3"/>
-                    <ellipse cx="222" cy="135" rx="6.5" ry="3.2"/>
-                    <ellipse cx="288" cy="136" rx="6" ry="3"/>
-                    <ellipse cx="348" cy="137" rx="6.5" ry="3.2"/>
-                    <ellipse cx="186" cy="159" rx="6" ry="3.2"/>
-                    <ellipse cx="248" cy="160" rx="7" ry="3.4"/>
-                    <ellipse cx="318" cy="162" rx="6.5" ry="3.2"/>
-                  </g>
-                  <!-- Natural Grass Tufts on Bunds (天然雜草固土) -->
-                  <g stroke="#2D4B3B" stroke-width="1.2" stroke-linecap="round">
-                    <path d="M196,134 l-3,-7 M196,134 l1,-8 M196,134 l4,-6"/>
-                    <path d="M312,136 l-3,-7 M312,136 l1,-8 M312,136 l4,-6"/>
-                    <path d="M214,159 l-3,-7 M214,159 l1,-8 M214,159 l4,-6"/>
-                    <path d="M358,162 l-3,-7 M358,162 l1,-8 M358,162 l4,-6"/>
-                  </g>
-
-                  <!-- Amis Traditional Village Huts in Distance -->
-                  <g transform="translate(136, 86)">
-                    <path d="M0,16 L13,4 L26,16 Z" fill="#C98D49" stroke="#312B24" stroke-width="1.1"/>
-                    <rect x="4" y="16" width="18" height="9" fill="#E9DAC0" stroke="#312B24" stroke-width="1"/>
-                    <path d="M30,17 L41,7 L52,17 Z" fill="#B87D3C" stroke="#312B24" stroke-width="1.1"/>
-                    <rect x="34" y="17" width="14" height="8" fill="#E9DAC0" stroke="#312B24" stroke-width="1"/>
-                  </g>
-
-                  <!-- Sprawling Ancient Tree Roots (大樹根 Cilamitay) with Bark Hatching -->
-                  <g>
-                    <path d="M62,88 C56,118 46,142 20,164 M70,88 C74,120 80,146 104,168 M66,94 C66,128 62,156 58,184 M56,128 C38,144 22,168 8,182 M74,132 C88,150 96,170 112,186"
-                          stroke="#6B4C35" stroke-width="6.5" stroke-linecap="round"/>
-                    <path d="M62,88 C56,118 46,142 20,164 M70,88 C74,120 80,146 104,168 M66,94 C66,128 62,156 58,184"
-                          stroke="#312B24" stroke-width="1.2" stroke-linecap="round"/>
-                    <!-- Multi-tone Watercolor Canopy -->
-                    <circle cx="42" cy="58" r="30" fill="#4E7B52" stroke="#312B24" stroke-width="1.3"/>
-                    <circle cx="76" cy="52" r="33" fill="#5C8A60" stroke="#312B24" stroke-width="1.3"/>
-                    <circle cx="58" cy="32" r="25" fill="#73A36F" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="42" cy="58" r="28" fill="url(#hatch-dark)"/>
-                  </g>
-
-                  <!-- Delicate Tree Frog on Foreground Leaf -->
-                  <g transform="translate(362, 158)">
-                    <path d="M-12,24 Q14,8 40,22" stroke="#2D4B3B" stroke-width="2" fill="#8BB576"/>
-                    <ellipse cx="14" cy="14" rx="10" ry="6.5" fill="#5C8A60" stroke="#312B24" stroke-width="1.2"/>
-                    <circle cx="20" cy="9.5" r="2.4" fill="#FBF7EE" stroke="#312B24" stroke-width="1"/>
-                    <circle cx="20.6" cy="9.5" r="1" fill="#312B24"/>
-                    <path d="M8,18 Q4,22 10,22" stroke="#312B24" stroke-width="1.1"/>
-                  </g>
-
-                  <!-- Delicate Dragonfly (蜻蜓) hovering over terrace -->
-                  <g transform="translate(332, 82) rotate(-14)">
-                    <line x1="0" y1="0" x2="22" y2="0" stroke="#2D4B3B" stroke-width="1.6" stroke-linecap="round"/>
-                    <ellipse cx="9" cy="-4" rx="8" ry="2.2" transform="rotate(-18 9 -4)" fill="#FFFFFF" opacity="0.8" stroke="#6A92A6" stroke-width="0.9"/>
-                    <ellipse cx="9" cy="4" rx="8" ry="2.2" transform="rotate(18 9 4)" fill="#FFFFFF" opacity="0.8" stroke="#6A92A6" stroke-width="0.9"/>
-                  </g>
-
-                  <!-- Flying Birds -->
-                  <path d="M352,40 Q360,33 368,39 Q375,32 383,38" stroke="#312B24" stroke-width="1.3" stroke-linecap="round"/>
-                </g>
-                <path d="M22,20 Q118,4 228,12 Q342,4 426,22 Q446,100 434,180 Q328,198 224,192 Q112,200 16,180 Q2,102 22,20 Z"
-                      stroke="#312B24" stroke-width="1.4" opacity="0.72" filter="url(#ink-wobble)"/>
-              </svg>
-            </div>
-
-            <!-- Organic Note Block 1: 吉拉米代的故事 -->
-            <div class="organic-note mt-2.5">
-              <h3 class="hand-sec-title">吉拉米代（Cilamitay）的故事</h3>
-              <p class="hand-body">
-                海岸山脈深處的阿美族聚落「吉拉米代」，阿美族語意為「大樹根」或「樹根繁多之地」，象徵生生不息的扎根力量。部落族人順應山林起伏，以石塊堆疊邊界、依水勢闢田，開鑿出被譽為「天空梯田」的百年水梯田。
-              </p>
-            </div>
-
-            <!-- Organic Note Block 2: 天空梯田的永續智慧 (Slightly tapered width near bottom) -->
-            <div class="organic-note-alt mt-2.5 mx-2">
-              <h3 class="hand-sec-title">天空梯田的永續智慧</h3>
-              <ul class="hand-list">
-                <li><strong>生態地景：</strong>群山環抱間層疊起伏的水稻田，高低落差形成天然滯洪與微氣候調節。</li>
-                <li><strong>生物多樣性廊道：</strong>梯田採用不破壞表土的農法，田埂以天然雜草固土，成為小型哺乳類、兩棲類與昆蟲棲息的生命避風港。</li>
-                <li><strong>里山倡議典範：</strong>族人以傳統規範（Gisi）維繫山林採集與灌溉秩序，維持森林、聚落與農田之間的平衡共生。</li>
-              </ul>
-            </div>
-
-            <!-- Bottom Miniature Botanical Motif -->
-            <div class="mt-auto pt-2 text-center font-caveat text-xs text-earth/75 tracking-widest">
-              ~ Cilamitay • Satoyama Harmony ~
-            </div>
-          </div>
-        `,
-      },
-
-      // =========================================================================
-      // PAGE 3｜生命之水：日本福圳與天然奇景小天祥
+      // PAGE 3｜生命之水：日式浮圳與天然奇景小天祥
       // =========================================================================
       {
         id: 3,
         shortTitle: '生命之水',
-        fullTitle: '頁 3｜生命之水：日本福圳與天然奇景小天祥',
+        fullTitle: '頁 3｜生命之水：日式浮圳與天然奇景小天祥',
         renderContent: () => `
           <div class="flex flex-col h-full pt-[36px] pb-[44px] px-[46px] relative z-10">
             <!-- Header -->
             <div class="text-center max-w-[340px] mx-auto mb-2">
               <div class="flex items-center justify-center gap-2 mb-1">
                 <span class="page-crown"><span class="font-caveat text-sm font-bold text-pine">03</span> 頁 3｜生命之水</span>
-                <span class="red-stamp text-[10px] px-1.5 py-0.5">福圳</span>
+                <span class="red-stamp text-[10px] px-1.5 py-0.5">浮圳</span>
               </div>
               <h2 class="font-wenkai font-bold text-[20px] text-pine leading-tight">
-                日本福圳與天然奇景小天祥
+                日式浮圳與天然奇景小天祥
               </h2>
             </div>
 
@@ -1167,11 +851,11 @@
               </svg>
             </div>
 
-            <!-- Organic Note Block 1: 日本福圳 -->
+            <!-- Organic Note Block 1: 日式浮圳 -->
             <div class="organic-note mt-2">
-              <h3 class="hand-sec-title">百年開拓：日本福圳（吉哈拉艾水圳）</h3>
+              <h3 class="hand-sec-title">百年開拓：日式浮圳（吉哈拉艾水圳）</h3>
               <p class="hand-body mb-1.5">
-                富里的豐饒，始於穿山越嶺的水利工程。日治時期修築的福圳，由在地族人與工匠以人力在堅硬凝灰岩與安山岩山壁間鑿穿圳道：
+                富里的豐饒，始於穿山越嶺的水利工程。日治時期修築的浮圳，由在地族人與工匠以人力在堅硬凝灰岩與安山岩山壁間鑿穿圳道：
               </p>
               <ul class="hand-list">
                 <li><strong>引水技術：</strong>依據等高線精準計算坡度，引流純淨甘冽的鱉溪源頭活水。</li>
@@ -1680,7 +1364,7 @@
                   <path d="M-7,-6 L-3,6 M7,-6 L3,6 M-2,2 Q0,0 2,2" stroke="#FBF7EE" stroke-width="1.6" stroke-linecap="round"/>
                   <circle cx="-13" cy="-12" r="7.5" fill="#2D4B3B"/>
                   <text x="-13" y="-9" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FBF7EE" font-family="Caveat">3</text>
-                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">福圳・小天祥</text>
+                  <text x="0" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2D4B3B" font-family="LXGW WenKai TC">浮圳・小天祥</text>
                 </g>
 
                 <!-- Station 4: 田螺濕地 (Mini Snail Spiral) -->
@@ -1750,7 +1434,7 @@
                   <span class="font-wenkai font-bold text-[11px] text-mist">第三站</span>
                   <span class="font-klee text-[10px] px-1.5 py-0.2 rounded-full bg-mist/15 text-pine font-bold">50 分鐘</span>
                 </div>
-                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">日本福圳導流渠・小天祥</p>
+                <p class="font-wenkai font-bold text-[11.5px] text-pine leading-snug">日式浮圳導流渠・小天祥</p>
                 <p class="font-klee text-[10.5px] text-ink/90 leading-snug mt-0.5">崖壁水圳踏查、峽谷地質景觀觀察</p>
               </div>
 
