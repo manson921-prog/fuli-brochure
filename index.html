@@ -3093,10 +3093,10 @@
         };
 
         const mapFontFamily = (ff) => {
-          if (!ff) return 'LXGW WenKai TC, sans-serif';
-          if (ff.includes('Caveat')) return 'Caveat, cursive';
-          if (ff.includes('Klee')) return 'Klee One, LXGW WenKai TC, sans-serif';
-          return 'LXGW WenKai TC, serif';
+          if (!ff) return 'DFKai-SB, BiauKai, Microsoft JhengHei, sans-serif';
+          if (ff.includes('Caveat')) return 'Georgia, Times New Roman, serif';
+          if (ff.includes('Klee')) return 'Microsoft JhengHei, PingFang TC, sans-serif';
+          return 'DFKai-SB, BiauKai, PMingLiU, serif';
         };
 
         // Ensure overview is rendered so DOM coordinates are measurable
@@ -3168,7 +3168,7 @@
                   const fw = +fRect.width.toFixed(2);
                   const fh = +fRect.height.toFixed(2);
                   const clipId = `art-clip-${pageNum}-${Math.round(fx)}-${Math.round(fy)}`;
-                  sharedDefs += `<clipPath id="${clipId}"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="22" ry="22" /></clipPath>`;
+                  sharedDefs += `<clipPath id="${clipId}"><rect x="${tx + fx}" y="${ty + fy}" width="${fw}" height="${fh}" rx="22" ry="22" /></clipPath>`;
                   pArtworks += `<g clip-path="url(#${clipId})"><image href="${escXml(href)}" x="${fx}" y="${fy}" width="${fw}" height="${fh}" preserveAspectRatio="xMidYMid slice" /></g>`;
                 }
                 return;
@@ -3310,9 +3310,9 @@
           }
 
           layer1Dieline += `<g id="Page_${pageNum}_Dieline" transform="translate(${tx}, ${ty})">${pDieline}</g>\n`;
-          layer2Paper += `<g id="Page_${pageNum}_Paper" transform="translate(${tx}, ${ty})" clip-path="url(#master-rice-clip)">${pPaper}</g>\n`;
-          layer3Artworks += `<g id="Page_${pageNum}_Artworks" transform="translate(${tx}, ${ty})" clip-path="url(#master-rice-clip)">${pArtworks}</g>\n`;
-          layer4Cards += `<g id="Page_${pageNum}_Cards" transform="translate(${tx}, ${ty})" clip-path="url(#master-rice-clip)">${pCards}</g>\n`;
+          layer2Paper += `<g id="Page_${pageNum}_Paper" transform="translate(${tx}, ${ty})">${pPaper}</g>\n`;
+          layer3Artworks += `<g id="Page_${pageNum}_Artworks" transform="translate(${tx}, ${ty})">${pArtworks}</g>\n`;
+          layer4Cards += `<g id="Page_${pageNum}_Cards" transform="translate(${tx}, ${ty})">${pCards}</g>\n`;
           layer5TextsAndQR += `<g id="Page_${pageNum}_Texts_QR" transform="translate(${tx}, ${ty})">${pTexts}</g>\n`;
         });
 
@@ -3326,20 +3326,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2330 1740" width="2330px" height="1740px">
   <title>富里文化生態地景導覽手冊 - Illustrator 分層向量設計檔 (8頁完整版)</title>
   <defs>
-    <clipPath id="master-rice-clip">
-      <path d="${ricePath}" />
-    </clipPath>
     ${sharedDefs}
   </defs>
-  <g id="Layer_5_Texts_And_QR" inkscape:label="文字與QR碼" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+  <g id="Layer_5_Texts_And_QR">
 ${layer5TextsAndQR}  </g>
-  <g id="Layer_4_Cards_Decor" inkscape:label="卡片底框與裝飾" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+  <g id="Layer_4_Cards_Decor">
 ${layer4Cards}  </g>
-  <g id="Layer_3_Artworks" inkscape:label="水彩與向量插畫" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+  <g id="Layer_3_Artworks">
 ${layer3Artworks}  </g>
-  <g id="Layer_2_Paper_Background" inkscape:label="米粒紙底與框線" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+  <g id="Layer_2_Paper_Background">
 ${layer2Paper}  </g>
-  <g id="Layer_1_Dieline_Bleed" inkscape:label="刀模與出血線" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+  <g id="Layer_1_Dieline_Bleed">
 ${layer1Dieline}  </g>
 </svg>`;
 
