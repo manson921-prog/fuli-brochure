@@ -3192,7 +3192,7 @@
                 });
                 const serializedSvg = serializer.serializeToString(svgClone);
                 if (isBackdropWash) {
-                  pPaper += `<g opacity="0.65">${serializedSvg}</g>`;
+                  // Skip full-bleed backdrop wash SVGs in AI export so they don't add extra bounding rectangles
                 } else if (el.closest('.sketch-card')) {
                   pCards += serializedSvg;
                 } else {
@@ -3253,11 +3253,13 @@
                 return;
               }
 
-              // Cards, badges, tapes, seals & borders -> Layer 4
+              // Cards, badges, tapes, seals & borders -> Layer 3
               const bg = parseColor(cs.backgroundColor);
               const bw = parseFloat(cs.borderTopWidth) || parseFloat(cs.borderBottomWidth) || 0;
               const bc = parseColor(cs.borderTopColor || cs.borderBottomColor);
               const isWashi = el.classList.contains('washi-tape');
+              // Skip full-grain wrapper divs so they never create giant opaque rectangles over content
+              const isFullGrainWrapper = w >= 530 && h >= 770;
               if (isWashi) {
                 const fillC = el.classList.contains('washi-green')
                   ? '#8cae6e'
@@ -3265,7 +3267,7 @@
                   ? '#7c9aa6'
                   : '#d5a13d';
                 pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fillC}" opacity="0.55" />`;
-              } else if (bg || (bw > 0 && bc)) {
+              } else if (!isFullGrainWrapper && (bg || (bw > 0 && bc))) {
                 const rx = +parseRadius(cs.borderTopLeftRadius, w, h).toFixed(2);
                 const fillAttr = bg ? `fill="${bg.color}" fill-opacity="${bg.opacity}"` : 'fill="none"';
                 const strokeAttr =
@@ -3348,15 +3350,15 @@
   <defs>
     ${sharedDefs}
   </defs>
-  <g id="Layer_1_Paper_Background">
+  <g id="05_Bottom_Paper_Background">
 ${layer2Paper}  </g>
-  <g id="Layer_2_Artworks">
+  <g id="04_Artworks_Illustrations">
 ${layer3Artworks}  </g>
-  <g id="Layer_3_Cards_Decor">
+  <g id="03_Cards_And_Badges">
 ${layer4Cards}  </g>
-  <g id="Layer_4_Texts_And_QR">
+  <g id="02_Texts_And_QR">
 ${layer5TextsAndQR}  </g>
-  <g id="Layer_5_Dieline_Bleed">
+  <g id="01_Top_Dieline_Bleed">
 ${layer1Dieline}  </g>
 </svg>`;
 
