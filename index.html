@@ -2124,9 +2124,53 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     // =========================================================================
     // 5. 匯出完整分層 AI 檔 (.svg)
     // =========================================================================
-    function exportLayeredSvgForIllustrator() {
+    function cloneCleanSvgVectorGroup(svgEl, x, y, w, h) {
+      const vb = (svgEl.getAttribute('viewBox') || `0 0 ${w} ${h}`).trim().split(/[\s,]+/).map(Number);
+      const vbX = vb[0] || 0;
+      const vbY = vb[1] || 0;
+      const vbW = vb[2] || w;
+      const vbH = vb[3] || h;
+      const sx = +(w / vbW).toFixed(4);
+      const sy = +(h / vbH).toFixed(4);
+
+      function serializeCleanNode(node) {
+        if (node.nodeType !== Node.ELEMENT_NODE) return '';
+        const tag = node.tagName.toLowerCase();
+        // 文字交由 02_Texts_And_QR 圖層獨立輸出，避免重複疊字
+        if (tag === 'text' || tag === 'tspan') return '';
+
+        const attrs = [];
+        for (const attr of Array.from(node.attributes)) {
+          if (attr.name === 'xmlns' || attr.name.startsWith('xmlns:')) continue;
+          attrs.push(`${attr.name}="${attr.value.replace(/"/g, '&quot;')}"`);
+        }
+        const attrStr = attrs.length ? ' ' + attrs.join(' ') : '';
+        const childrenStr = Array.from(node.childNodes).map(serializeCleanNode).join('');
+        if (!childrenStr) {
+          return `<${tag}${attrStr}/>`;
+        }
+        return `<${tag}${attrStr}>${childrenStr}</${tag}>`;
+      }
+
+      const innerVectors = Array.from(svgEl.childNodes).map(serializeCleanNode).join('');
+      const tx = +(x - vbX * sx).toFixed(2);
+      const ty = +(y - vbY * sy).toFixed(2);
+      return `<g transform="translate(${tx}, ${ty}) scale(${sx}, ${sy})">${innerVectors}</g>`;
+    }
+
+    async function exportLayeredSvgForIllustrator() {
+      // 若尚未匯入 5 合 1 水彩大圖，主動引導開啟插畫管理避免匯出舊版預設圖
+      if (Object.keys(customArtworks).length === 0) {
+        const modal = document.getElementById('img-manager-modal');
+        renderModalPageList();
+        updateExportButtonBadge();
+        modal?.classList.remove('hidden');
+        showModalStatus('⚠️ 請先點上方綠色按鈕匯入「5 合 1 無字水彩大圖」，畫面換上水彩畫後再按「匯出分層 AI 檔 (.svg)」！', false);
+        return;
+      }
+
       const tempWrap = document.createElement('div');
-      tempWrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:540px;height:780px;visibility:hidden;';
+      tempWrap.style.cssText = 'position:fixed;left:0;top:0;width:540px;height:780px;z-index:-9999;pointer-events:none;background:#ffffff;';
       document.body.appendChild(tempWrap);
 
       const pageW = 540;
@@ -2156,9 +2200,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         return { color: hex, opacity: op };
       };
 
-      const serializer = new XMLSerializer();
-
-      BROCHURE_PAGES.forEach((p, idx) => {
+      for (let idx = 0; idx < BROCHURE_PAGES.length; idx++) {
+        const p = BROCHURE_PAGES[idx];
         const col = idx % 4;
         const row = Math.floor(idx / 4);
         const ox = margin + col * (pageW + gapX);
@@ -2166,6 +2209,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
         tempWrap.innerHTML = p.render();
         generateAllQRCodes(tempWrap);
+
+        // 等待瀏覽器完成排版與字體測量
+        await new Promise((r) => requestAnimationFrame(r));
 
         const pageEl = tempWrap.querySelector('.rice-grain-page');
         const pageRect = pageEl.getBoundingClientRect();
@@ -2190,19 +2236,19 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         let pCards = '';
         let pArtworks = '';
 
-        // 掃描所有可見元素
-        pageEl.querySelectorAll('*').forEach((el) => {
+        const allEls = Array.from(pageEl.querySelectorAll('*'));
+        for (const el of allEls) {
           if (
             el.classList.contains('rice-grain-page') ||
             el.classList.contains('rice-grain-outer-ring') ||
             el.classList.contains('rice-grain-inner-ring') ||
             el.classList.contains('backdrop-wash')
           ) {
-            return;
+            continue;
           }
 
           const r = el.getBoundingClientRect();
-          if (r.width <= 0 || r.height <= 0) return;
+          if (r.width <= 0 || r.height <= 0) continue;
           const x = +(r.left - pageRect.left).toFixed(2);
           const y = +(r.top - pageRect.top).toFixed(2);
           const w = +r.width.toFixed(2);
@@ -2223,94 +2269,113 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               let qrRects = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>`;
               for (let py = 0; py < ch; py += step) {
                 for (let px = 0; px < cw; px += step) {
-                  const i = (py * cw + px) * 4;
-                  if (imgData[i] < 128) {
-                    const rx = (x + px * scaleX).toFixed(2);
-                    const ry = (y + py * scaleY).toFixed(2);
-                    const rw = (step * scaleX).toFixed(2);
-                    const rh = (step * scaleY).toFixed(2);
+                  const idxPx = (py * cw + px) * 4;
+                  if (imgData[idxPx] < 128 && imgData[idxPx + 3] > 128) {
+                    const rx = +(x + px * scaleX).toFixed(2);
+                    const ry = +(y + py * scaleY).toFixed(2);
+                    const rw = +(step * scaleX).toFixed(2);
+                    const rh = +(step * scaleY).toFixed(2);
                     qrRects += `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#2c2823"/>`;
                   }
                 }
               }
               pTexts += `<g>${qrRects}</g>`;
             }
-            return;
+            continue;
           }
 
-          // 點陣水彩圖 <img> -> Layer 04（僅輸出單一 xlink:href，避免 Illustrator 雙屬性誤判為遺失連結）
-          if (el.tagName === 'IMG' && !el.closest('.qr-canvas-box')) {
-            const href = el.getAttribute('src');
-            if (href && href.startsWith('data:image')) {
-              pArtworks += `<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" xlink:href="${href}"/>`;
+          // 匯入的水彩插畫 <img> -> Layer 04（使用單一 xlink:href 確保 Illustrator 內嵌無警告）
+          if (el.tagName === 'IMG') {
+            const src = el.getAttribute('src');
+            if (src) {
+              pArtworks += `<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" xlink:href="${escapeXml(src)}"/>`;
             }
-            return;
+            continue;
           }
 
-          // 內嵌向量 <svg> -> Layer 04 或 Layer 03
-          if (el.tagName === 'svg' && !el.closest('svg')) {
-            const clone = el.cloneNode(true);
-            clone.setAttribute('x', x);
-            clone.setAttribute('y', y);
-            clone.setAttribute('width', w);
-            clone.setAttribute('height', h);
-            clone.querySelectorAll('[font-family]').forEach((t) => t.setAttribute('font-family', 'Microsoft JhengHei'));
-            const svgStr = serializer.serializeToString(clone);
+          // 內嵌向量 <svg>（第 5 頁手沖咖啡風味輪、第 7 頁路線圖、第 8 頁小圖示）-> 純淨無命名空間衝突向量群組
+          if (el.tagName.toLowerCase() === 'svg' && (!el.parentElement || !el.parentElement.closest('svg'))) {
+            const vecGroup = cloneCleanSvgVectorGroup(el, x, y, w, h);
             if (el.closest('.sketch-card')) {
-              pCards += svgStr;
+              pCards += vecGroup;
             } else {
-              pArtworks += svgStr;
+              pArtworks += vecGroup;
             }
-            return;
+            continue;
           }
 
-          if (el.closest('svg')) return;
-
-          // 卡片與裝飾邊框 -> Layer 03（插畫框保持透明無底色以免遮擋下層水彩畫）
+          // 卡片底框、和紙膠帶、印章框與插畫外框 -> Layer 03
+          const bg = parseColor(cs.backgroundColor);
+          const bw = parseFloat(cs.borderTopWidth) || parseFloat(cs.borderBottomWidth) || 0;
+          const bc = parseColor(cs.borderTopColor || cs.borderBottomColor);
           const isWashi = el.classList.contains('washi-tape');
           const isIllusFrame = el.classList.contains('illus-frame');
-          const bg = parseColor(cs.backgroundColor);
-          const bw = parseFloat(cs.borderTopWidth) || 0;
-          const bc = parseColor(cs.borderTopColor);
+          const isFullGrain = w >= 530 && h >= 770;
 
           if (isWashi) {
             const fillC = el.classList.contains('washi-green') ? '#8cae6e' : el.classList.contains('washi-mist') ? '#7c9aa6' : '#d5a13d';
-            pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fillC}" fill-opacity="0.58"/>`;
+            pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fillC}" fill-opacity="0.55"/>`;
           } else if (isIllusFrame) {
-            pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" stroke="#5a4d3f" stroke-width="1.3"/>`;
-          } else if (w < 520 && (bg || (bw > 0 && bc))) {
-            const rx = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2).toFixed(1);
-            const fillAttr = bg ? `fill="${bg.color}" fill-opacity="${bg.opacity}"` : `fill="none"`;
+            const strokeAttr = bw > 0 && bc ? `stroke="${bc.color}" stroke-opacity="${bc.opacity}" stroke-width="${bw}"` : 'stroke="#7a6b56" stroke-width="1.3"';
+            pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="none" ${strokeAttr}/>`;
+          } else if (!isFullGrain && (!el.parentElement || !el.parentElement.closest('svg')) && (bg || (bw > 0 && bc))) {
+            const rawRad = parseFloat(cs.borderTopLeftRadius) || 0;
+            const rx = +Math.min(rawRad, w / 2, h / 2).toFixed(2);
+            const fillAttr = bg ? `fill="${bg.color}" fill-opacity="${bg.opacity}"` : 'fill="none"';
             const strokeAttr = bw > 0 && bc ? `stroke="${bc.color}" stroke-opacity="${bc.opacity}" stroke-width="${bw}"` : '';
             pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${fillAttr} ${strokeAttr}/>`;
           }
 
-          // 純文字節點 -> Layer 02（統一使用 Microsoft JhengHei，Illustrator 零警告開啟）
+          // 純文字節點 -> Layer 02（逐行精準斷行輸出）
           Array.from(el.childNodes).forEach((node) => {
             if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0) {
-              const range = document.createRange();
-              range.selectNodeContents(node);
-              const rects = range.getClientRects();
+              const rawText = node.textContent;
               const fontSize = parseFloat(cs.fontSize) || 12;
               const fontWeight = parseInt(cs.fontWeight, 10) >= 600 ? 'bold' : 'normal';
               const textColor = parseColor(cs.color)?.color || '#2c2823';
-              const fontFamily = 'Microsoft JhengHei';
+              const fontFamily = "'Microsoft JhengHei', sans-serif";
 
-              if (rects.length > 0) {
-                const fullText = node.textContent.replace(/\s+/g, ' ').trim();
-                const firstR = rects[0];
-                const tx = +(firstR.left - pageRect.left).toFixed(2);
-                const ty = +(firstR.top - pageRect.top + fontSize * 0.86).toFixed(2);
-                pTexts += `<text x="${tx}" y="${ty}" font-family="${fontFamily}" font-size="${fontSize}px" font-weight="${fontWeight}" fill="${textColor}">${escapeXml(fullText)}</text>`;
+              const charRange = document.createRange();
+              const visualLines = [];
+              let curLine = null;
+
+              for (let i = 0; i < rawText.length; i++) {
+                const ch = rawText[i];
+                if (/\s/.test(ch) && (!curLine || curLine.text.length === 0)) continue;
+                charRange.setStart(node, i);
+                charRange.setEnd(node, i + 1);
+                const cRect = charRange.getBoundingClientRect();
+                if (cRect.width === 0 && cRect.height === 0) continue;
+
+                const lineTop = Math.round(cRect.top);
+                if (!curLine || Math.abs(lineTop - curLine.top) > fontSize * 0.55) {
+                  curLine = {
+                    top: lineTop,
+                    left: cRect.left,
+                    text: ch
+                  };
+                  visualLines.push(curLine);
+                } else {
+                  curLine.text += ch;
+                  if (cRect.left < curLine.left) curLine.left = cRect.left;
+                }
               }
+
+              visualLines.forEach((ln) => {
+                const cleanLine = ln.text.replace(/\s+/g, ' ').trim();
+                if (!cleanLine) return;
+                const tx = +(ln.left - pageRect.left).toFixed(2);
+                const ty = +(ln.top - pageRect.top + fontSize * 0.86).toFixed(2);
+                pTexts += `<text x="${tx}" y="${ty}" font-family="${fontFamily}" font-size="${fontSize}px" font-weight="${fontWeight}" fill="${textColor}">${escapeXml(cleanLine)}</text>`;
+              });
             }
           });
-        });
+        }
 
         layer02Texts += `<g id="Page_${p.num}_Texts" transform="translate(${ox}, ${oy})">${pTexts}</g>`;
         layer03Cards += `<g id="Page_${p.num}_Cards" transform="translate(${ox}, ${oy})">${pCards}</g>`;
         layer04Artworks += `<g id="Page_${p.num}_Artworks" transform="translate(${ox}, ${oy})">${pArtworks}</g>`;
-      });
+      }
 
       document.body.removeChild(tempWrap);
 
@@ -2327,9 +2392,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
       const blob = new Blob([finalSvg], { type: 'image/svg+xml;charset=utf-8' });
       const url = URL.createObjectURL(blob);
+      const now = new Date();
+      const stamp = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'fuli_rice_brochure_layered_AI.svg';
+      a.download = `fuli_rice_brochure_layered_AI_${stamp}.svg`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
