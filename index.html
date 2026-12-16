@@ -3093,10 +3093,10 @@
         };
 
         const mapFontFamily = (ff) => {
-          if (!ff) return 'DFKai-SB, BiauKai, Microsoft JhengHei, sans-serif';
-          if (ff.includes('Caveat')) return 'Georgia, Times New Roman, serif';
-          if (ff.includes('Klee')) return 'Microsoft JhengHei, PingFang TC, sans-serif';
-          return 'DFKai-SB, BiauKai, PMingLiU, serif';
+          if (!ff) return 'Microsoft JhengHei';
+          if (ff.includes('Caveat')) return 'Georgia';
+          if (ff.includes('Klee')) return 'Microsoft JhengHei';
+          return 'DFKai-SB';
         };
 
         // Ensure overview is rendered so DOM coordinates are measurable
@@ -3187,6 +3187,9 @@
                 svgClone.setAttribute('y', y);
                 svgClone.setAttribute('width', w);
                 svgClone.setAttribute('height', h);
+                svgClone.querySelectorAll('[font-family]').forEach((t) => {
+                  t.setAttribute('font-family', 'DFKai-SB');
+                });
                 const serializedSvg = serializer.serializeToString(svgClone);
                 if (isBackdropWash) {
                   pPaper += `<g opacity="0.65">${serializedSvg}</g>`;
