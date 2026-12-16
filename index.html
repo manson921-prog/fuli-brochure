@@ -2225,7 +2225,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 for (let px = 0; px < cw; px += step) {
                   const i = (py * cw + px) * 4;
                   if (imgData[i] < 128) {
-                    qrRects += `<rect x="${(x + px * scaleX).toFixed(2)}" y="${(y + py * scaleY).toFixed(2)}" width="${(step * scaleX).toFixed(2)}" height="${(step * scaleY).toFixed(2)}" fill="#2c2823"/>`;
+                    const rx = (x + px * scaleX).toFixed(2);
+                    const ry = (y + py * scaleY).toFixed(2);
+                    const rw = (step * scaleX).toFixed(2);
+                    const rh = (step * scaleY).toFixed(2);
+                    qrRects += `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="#2c2823"/>`;
                   }
                 }
               }
@@ -2234,11 +2238,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             return;
           }
 
-          // 點陣水彩圖 <img> -> Layer 04（同時輸出 xlink:href 與 href，讓 Illustrator 直接內嵌讀取、不跳連結遺失）
+          // 點陣水彩圖 <img> -> Layer 04（僅輸出單一 xlink:href，避免 Illustrator 雙屬性誤判為遺失連結）
           if (el.tagName === 'IMG' && !el.closest('.qr-canvas-box')) {
             const href = el.getAttribute('src');
-            if (href) {
-              pArtworks += `<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" xlink:href="${href}" href="${href}"/>`;
+            if (href && href.startsWith('data:image')) {
+              pArtworks += `<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" xlink:href="${href}"/>`;
             }
             return;
           }
