@@ -3202,32 +3202,49 @@
               if (el.classList.contains('qr-canvas-box')) {
                 const qrUrl = el.getAttribute('data-qr-url');
                 pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#ffffff" stroke="#312b24" stroke-width="1.2" stroke-dasharray="3 2" />`;
-                if (qrUrl && typeof window.QRCode === 'function') {
+                const qrCanvas = el.querySelector('canvas');
+                if (qrCanvas) {
                   try {
-                    const tmpDiv = document.createElement('div');
-                    const qrObj = new window.QRCode(tmpDiv, {
-                      text: qrUrl,
-                      width: 128,
-                      height: 128,
-                      correctLevel: window.QRCode.CorrectLevel.M,
-                    });
-                    const model = qrObj._oQRCode;
-                    if (model && model.moduleCount) {
-                      const count = model.moduleCount;
-                      const pad = 4;
-                      const cell = +((w - pad * 2) / count).toFixed(3);
-                      let qrRects = '';
-                      for (let r = 0; r < count; r++) {
-                        for (let c = 0; c < count; c++) {
-                          if (model.isDark(r, c)) {
-                            qrRects += `<rect x="${+(x + pad + c * cell).toFixed(2)}" y="${+(y + pad + r * cell).toFixed(2)}" width="${cell}" height="${cell}" />`;
-                          }
+                    const cw = qrCanvas.width;
+                    const ch = qrCanvas.height;
+                    const ctx2d = qrCanvas.getContext('2d');
+                    const imgData = ctx2d.getImageData(0, 0, cw, ch).data;
+                    // Detect module grid size from rendered QR canvas
+                    let firstDark = -1;
+                    let modulePx = 1;
+                    for (let px = 0; px < cw; px++) {
+                      const idx4 = (Math.floor(ch * 0.25) * cw + px) * 4;
+                      const isDark = imgData[idx4] < 128;
+                      if (isDark && firstDark === -1) firstDark = px;
+                      else if (!isDark && firstDark !== -1) {
+                        modulePx = Math.max(1, Math.round((px - firstDark) / 7));
+                        break;
+                      }
+                    }
+                    const cols = Math.floor(cw / modulePx);
+                    const pad = 5;
+                    const cell = +((w - pad * 2) / cols).toFixed(3);
+                    let qrRects = '';
+                    for (let r = 0; r < cols; r++) {
+                      for (let c = 0; c < cols; c++) {
+                        const sx = Math.min(cw - 1, Math.floor((c + 0.5) * modulePx));
+                        const sy = Math.min(ch - 1, Math.floor((r + 0.5) * modulePx));
+                        const off = (sy * cw + sx) * 4;
+                        if (imgData[off] < 128) {
+                          qrRects += `<rect x="${+(x + pad + c * cell).toFixed(2)}" y="${+(y + pad + r * cell).toFixed(2)}" width="${cell}" height="${cell}" />`;
                         }
                       }
+                    }
+                    if (qrRects) {
                       pTexts += `<g id="QR_Vector_P${pageNum}" fill="#2a3629">${qrRects}</g>`;
                     }
                   } catch (e) {
-                    // Fallback handled if QRCode internals unavailable
+                    // Fallback below if canvas read fails
+                  }
+                } else if (qrUrl) {
+                  const qrImg = el.querySelector('img');
+                  if (qrImg && qrImg.src) {
+                    pTexts += `<image href="${escXml(qrImg.src)}" x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" />`;
                   }
                 }
                 return;
@@ -3328,15 +3345,15 @@
   <defs>
     ${sharedDefs}
   </defs>
-  <g id="Layer_5_Texts_And_QR">
-${layer5TextsAndQR}  </g>
-  <g id="Layer_4_Cards_Decor">
-${layer4Cards}  </g>
-  <g id="Layer_3_Artworks">
-${layer3Artworks}  </g>
-  <g id="Layer_2_Paper_Background">
+  <g id="Layer_1_Paper_Background">
 ${layer2Paper}  </g>
-  <g id="Layer_1_Dieline_Bleed">
+  <g id="Layer_2_Artworks">
+${layer3Artworks}  </g>
+  <g id="Layer_3_Cards_Decor">
+${layer4Cards}  </g>
+  <g id="Layer_4_Texts_And_QR">
+${layer5TextsAndQR}  </g>
+  <g id="Layer_5_Dieline_Bleed">
 ${layer1Dieline}  </g>
 </svg>`;
 
