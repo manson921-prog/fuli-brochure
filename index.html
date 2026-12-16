@@ -596,12 +596,12 @@
           id="btn-export-dieline-svg"
           type="button"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-paper hover:bg-paperwarm text-earth hover:text-pine border border-earth/30 font-wenkai text-xs sm:text-sm font-bold shadow-sm transition-all active:scale-95"
-          title="匯出給 Illustrator 使用的純向量米粒刀模與軋型路徑 (.svg)"
+          title="匯出給 Illustrator 使用的完整 5 圖層向量設計檔 (.svg)"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
           </svg>
-          <span>匯出 AI 刀模 (.svg)</span>
+          <span>匯出分層 AI 檔 (.svg)</span>
         </button>
       </div>
     </div>
@@ -2825,292 +2825,292 @@
             clickable: true,
             showSeam: idx < 3,
             shadeClass: idx % 2 === 0 ? 'fold-shade-odd' : 'fold-shade-even',
-          })
-        );
-      });
-
-      BROCHURE_PAGES.slice(4, 8).forEach((page, idx) => {
-        row2.appendChild(
-          createRiceGrainElement(page, {
-            clickable: true,
-            showSeam: idx < 3,
-            shadeClass: idx % 2 === 0 ? 'fold-shade-odd' : 'fold-shade-even',
-          })
-        );
-      });
-
-      renderRealQRCodes(document.getElementById('overview-view'));
-      applyCustomImages(document.getElementById('overview-view'));
-      requestAnimationFrame(rescaleAllGrains);
-    }
-
-    /**
-     * Renders the Single-Page Reader view
-     */
-    function renderSinglePage() {
-      const container = document.getElementById('single-grain-container');
-      const indicators = document.getElementById('page-indicators');
-      const page = BROCHURE_PAGES[state.currentPage];
-
-      // Apply zoom max-width
-      const targetMaxWidth = Math.round(540 * state.zoom);
-      container.style.maxWidth = `${targetMaxWidth}px`;
-
-      container.innerHTML = '';
-      const grain = createRiceGrainElement(page, { clickable: false });
-      grain.classList.add('animate-page-in');
-      container.appendChild(grain);
-
-      // Update page indicator pills
-      indicators.innerHTML = '';
-      BROCHURE_PAGES.forEach((p, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isActive = idx === state.currentPage;
-        btn.className = isActive
-          ? 'px-3 py-1 rounded-full bg-pine text-paper font-wenkai text-xs font-bold shadow-sm transition-all'
-          : 'px-3 py-1 rounded-full bg-paper/90 border border-earth/25 text-earth hover:border-pine/50 hover:text-pine font-wenkai text-xs font-bold transition-all';
-        btn.textContent = `${p.id}. ${p.shortTitle}`;
-        btn.addEventListener('click', () => {
-          state.currentPage = idx;
-          renderSinglePage();
-        });
-        indicators.appendChild(btn);
-      });
-
-      renderRealQRCodes(container);
-      applyCustomImages(container);
-      requestAnimationFrame(rescaleAllGrains);
-    }
-
-    /**
-     * Switches between 'overview' and 'single' modes
-     */
-    function setViewMode(mode) {
-      state.mode = mode;
-      const overviewEl = document.getElementById('overview-view');
-      const singleEl = document.getElementById('single-view');
-      const btnOverview = document.getElementById('btn-mode-overview');
-      const btnSingle = document.getElementById('btn-mode-single');
-
-      if (mode === 'overview') {
-        overviewEl.classList.remove('hidden');
-        singleEl.classList.add('hidden');
-        btnOverview.className =
-          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all bg-pine text-paper shadow-sm';
-        btnSingle.className =
-          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all text-earth hover:text-pine';
-        requestAnimationFrame(rescaleAllGrains);
-      } else {
-        overviewEl.classList.add('hidden');
-        singleEl.classList.remove('hidden');
-        btnSingle.className =
-          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all bg-pine text-paper shadow-sm';
-        btnOverview.className =
-          'px-3 sm:px-3.5 py-1.5 rounded-full font-wenkai text-xs sm:text-sm font-bold transition-all text-earth hover:text-pine';
-        renderSinglePage();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }
-
-    /**
-     * Navigates pages in single-page mode
-     */
-    function stepPage(delta) {
-      state.currentPage = (state.currentPage + delta + BROCHURE_PAGES.length) % BROCHURE_PAGES.length;
-      renderSinglePage();
-    }
-
-    /**
-     * Updates zoom buttons styling and re-renders single page
-     */
-    function setZoom(zoomValue) {
-      state.zoom = zoomValue;
-      document.querySelectorAll('.zoom-btn').forEach((btn) => {
-        const val = parseFloat(btn.getAttribute('data-zoom'));
-        if (val === zoomValue) {
-          btn.className =
-            'zoom-btn px-2.5 py-1 rounded-full text-xs font-bold font-klee bg-pine text-paper shadow-sm transition-all';
-        } else {
-          btn.className =
-            'zoom-btn px-2.5 py-1 rounded-full text-xs font-bold font-klee text-earth hover:text-pine transition-all';
-        }
-      });
-      renderSinglePage();
-    }
-
-    /* =======================================================================
-       EVENT LISTENERS & INITIALIZATION
-       ======================================================================= */
-    document.addEventListener('DOMContentLoaded', () => {
-      if (HIDE_IMG_MANAGER_BTN) {
-        const openBtn = document.getElementById('btn-open-img-modal');
-        if (openBtn) openBtn.classList.add('hidden');
-      }
-
-      renderOverview();
-
-      document.getElementById('btn-mode-overview').addEventListener('click', () => setViewMode('overview'));
-      document.getElementById('btn-mode-single').addEventListener('click', () => setViewMode('single'));
-      document.getElementById('btn-back-overview').addEventListener('click', () => setViewMode('overview'));
-      document.getElementById('btn-prev-page').addEventListener('click', () => stepPage(-1));
-      document.getElementById('btn-next-page').addEventListener('click', () => stepPage(1));
-
-      // Local Watercolor Artwork Manager Modal
-      const imgModal = document.getElementById('img-manager-modal');
-      const closeImgModal = () => imgModal.classList.add('hidden');
-      document.getElementById('btn-open-img-modal').addEventListener('click', () => {
-        renderImgModalList();
-        imgModal.classList.remove('hidden');
-      });
-      document.getElementById('btn-close-img-modal').addEventListener('click', closeImgModal);
-      document.getElementById('btn-done-img-modal').addEventListener('click', closeImgModal);
-      imgModal.addEventListener('click', (e) => {
-        if (e.target === imgModal) closeImgModal();
-      });
-
-      // One-click 5-in-1 textless watercolor sheet auto-cropper (Pages 1, 2, 3, 4, 6)
-      const fiveInOneInput = document.getElementById('input-five-in-one-import');
-      if (fiveInOneInput) {
-        fiveInOneInput.addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          try {
-            const img = await loadImageFromFile(file);
-            const presets = {
-              1: { cx: 0.275, cy: 0.225, w: 0.47, h: 0.36, angleDeg: 0, outW: 760, outH: 800 },
-              2: { cx: 0.77, cy: 0.24, w: 0.41, h: 0.28, angleDeg: 0, outW: 820, outH: 440 },
-              3: { cx: 0.24, cy: 0.75, w: 0.42, h: 0.30, angleDeg: 0, outW: 820, outH: 440 },
-              4: { cx: 0.755, cy: 0.795, w: 0.43, h: 0.31, angleDeg: 0, outW: 820, outH: 440 },
-              6: { cx: 0.555, cy: 0.505, w: 0.55, h: 0.265, angleDeg: 0, outW: 820, outH: 460 },
-            };
-            Object.keys(presets).forEach((pid) => {
-              state.cropSources[pid] = { img, params: presets[pid] };
-              state.customImages[pid] = cropRegionToDataURL(img, presets[pid]);
-            });
-            applyCustomImages(document);
-            renderImgModalList();
-            showModalStatus('✅ 已將 5 合 1 無字水彩大圖自動拆分套入全部 5 頁！請檢查下方縮圖，滿意即可點擊「下載含插畫完整版 index.html」。');
-          } catch (err) {
-            showModalStatus('5 合 1 水彩大圖讀取失敗，請重新選擇圖檔。');
-          }
-          e.target.value = '';
-        });
-      }
-
-      // One-click 4-panel collage auto-cropper (Pages 1, 2, 3, 4)
-      const collageInput = document.getElementById('input-collage-import');
-      if (collageInput) {
-        collageInput.addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          try {
-            const img = await loadImageFromFile(file);
-            const presets = {
-              1: { cx: 0.285, cy: 0.215, w: 0.36, h: 0.26, angleDeg: -6.5, outW: 760, outH: 800 },
-              2: { cx: 0.755, cy: 0.225, w: 0.32, h: 0.23, angleDeg: 9.0, outW: 820, outH: 440 },
-              3: { cx: 0.23, cy: 0.695, w: 0.30, h: 0.26, angleDeg: -5.5, outW: 820, outH: 440 },
-              4: { cx: 0.795, cy: 0.755, w: 0.28, h: 0.21, angleDeg: 6.0, outW: 820, outH: 440 },
-            };
-            Object.keys(presets).forEach((pid) => {
-              state.cropSources[pid] = { img, params: presets[pid] };
-              state.customImages[pid] = cropRegionToDataURL(img, presets[pid]);
-            });
-            applyCustomImages(document);
-            renderImgModalList();
-            showModalStatus('✅ 已自動裁切頁 1～4！請檢視下方縮圖，若有白邊可點「微調裁切」即時修正。');
-          } catch (err) {
-            showModalStatus('拼貼圖讀取失敗，請重新選擇圖檔。');
-          }
-          e.target.value = '';
-        });
-      }
-
-      // One-click Mo Yan watercolor auto-cropper (Page 6, strips top/bottom caption text)
-      const moyanInput = document.getElementById('input-moyan-import');
-      if (moyanInput) {
-        moyanInput.addEventListener('change', async (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          try {
-            const img = await loadImageFromFile(file);
-            const params = { cx: 0.49, cy: 0.48, w: 0.84, h: 0.64, angleDeg: 0, outW: 820, outH: 460 };
-            state.cropSources[6] = { img, params };
-            state.customImages[6] = cropRegionToDataURL(img, params);
-            applyCustomImages(document);
-            renderImgModalList();
-            showModalStatus('✅ 已自動去字裁切莫言水彩圖並套入頁 6！可點「微調裁切」確認構圖。');
-          } catch (err) {
-            showModalStatus('圖片讀取失敗，請重新選擇圖檔。');
-          }
-          e.target.value = '';
-        });
-      }
-
-      // Export self-contained index.html with all embedded watercolor artworks
-      const exportBtn = document.getElementById('btn-export-standalone');
-      if (exportBtn) {
-        exportBtn.addEventListener('click', exportStandaloneIndexHtml);
-      }
-
-      document.getElementById('btn-reset-custom-imgs').addEventListener('click', () => {
-        Object.keys(state.customImages).forEach((k) => {
-          state.customImages[k] = null;
-        });
-        state.cropSources = {};
-        state.editingCropPage = null;
-        renderOverview();
-        if (state.mode === 'single') renderSinglePage();
-        renderImgModalList();
-        showModalStatus('已清除匯入的插畫，恢復預設狀態。');
-      });
-
-      document.getElementById('btn-print').addEventListener('click', () => {
-        const prevMode = state.mode;
-        if (prevMode !== 'overview') {
-          setViewMode('overview');
-        }
-        requestAnimationFrame(() => {
-          rescaleAllGrains();
-          setTimeout(() => {
-            window.print();
-          }, 120);
-        });
-      });
-
-      // Export clean Illustrator-ready vector die-line & bleed SVG (8 pages)
+      // Export full multi-layer Illustrator-ready SVG (8 pages separated into 5 editable layers)
       document.getElementById('btn-export-dieline-svg').addEventListener('click', () => {
         const ricePath =
           'M 270 14 C 350 14, 415 48, 456 122 C 502 204, 526 300, 526 402 C 526 520, 496 632, 438 702 C 392 752, 336 768, 270 768 C 204 768, 148 752, 102 702 C 44 632, 14 520, 14 402 C 14 300, 38 204, 84 122 C 125 48, 190 14, 270 14 Z';
-        let grainsSvg = '';
-        for (let row = 0; row < 2; row++) {
-          for (let col = 0; col < 4; col++) {
-            const pageNum = row * 4 + col + 1;
-            const tx = 40 + col * 570;
-            const ty = 60 + row * 840;
-            grainsSvg += `
-              <g id="Page_${pageNum}" transform="translate(${tx}, ${ty})">
-                <!-- 3mm Bleed Line (Cyan) -->
-                <path d="${ricePath}" transform="translate(270 391) scale(1.022) translate(-270 -391)" fill="#fbf7ee" stroke="#00a0e9" stroke-width="1" stroke-dasharray="6 4" />
-                <!-- Die-Cut Line (Magenta) -->
-                <path d="${ricePath}" fill="none" stroke="#e6007e" stroke-width="1.8" />
-                <!-- Decorative Inner Stitch Line -->
-                <path d="${ricePath}" transform="translate(270 391) scale(0.962) translate(-270 -391)" fill="none" stroke="#6e5844" stroke-width="1.15" stroke-dasharray="5 4" />
-                <text x="270" y="395" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#888888">PAGE ${pageNum}</text>
-              </g>
-            `;
+
+        const escXml = (str) =>
+          String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        const parseColor = (cssColor, fallback = '#2d2924') => {
+          if (!cssColor || cssColor === 'transparent' || cssColor === 'rgba(0, 0, 0, 0)') return null;
+          const m = cssColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+          if (!m) return { color: cssColor, opacity: 1 };
+          const r = Number(m[1]).toString(16).padStart(2, '0');
+          const g = Number(m[2]).toString(16).padStart(2, '0');
+          const b = Number(m[3]).toString(16).padStart(2, '0');
+          const a = m[4] !== undefined ? parseFloat(m[4]) : 1;
+          return a <= 0.01 ? null : { color: `#${r}${g}${b}`, opacity: a };
+        };
+
+        const parseRadius = (brStr, w, h) => {
+          const num = parseFloat(brStr);
+          if (!num || Number.isNaN(num)) return 0;
+          if (brStr.includes('%')) return Math.min(w, h) * (num / 100);
+          return Math.min(num, w / 2, h / 2);
+        };
+
+        const mapFontFamily = (ff) => {
+          if (!ff) return 'LXGW WenKai TC, sans-serif';
+          if (ff.includes('Caveat')) return 'Caveat, cursive';
+          if (ff.includes('Klee')) return 'Klee One, LXGW WenKai TC, sans-serif';
+          return 'LXGW WenKai TC, serif';
+        };
+
+        // Ensure overview is rendered so DOM coordinates are measurable
+        const wasSingle = state.mode === 'single';
+        const overviewEl = document.getElementById('overview-view');
+        if (wasSingle && overviewEl) overviewEl.classList.remove('hidden');
+
+        // Temporarily reset transform scale on canvases to measure exact 540x780 logical coordinates
+        const canvases = Array.from(document.querySelectorAll('#overview-view .grain-canvas'));
+        const prevTransforms = canvases.map((c) => c.style.transform);
+        canvases.forEach((c) => {
+          c.style.transform = 'none';
+        });
+
+        let sharedDefs = '';
+        let layer1Dieline = '';
+        let layer2Paper = '';
+        let layer3Artworks = '';
+        let layer4Cards = '';
+        let layer5TextsAndQR = '';
+
+        const serializer = new XMLSerializer();
+
+        canvases.forEach((canvasEl, idx) => {
+          const pageNum = idx + 1;
+          const col = idx % 4;
+          const row = Math.floor(idx / 4);
+          const tx = 40 + col * 570;
+          const ty = 60 + row * 840;
+          const rootRect = canvasEl.getBoundingClientRect();
+
+          let pDieline = '';
+          let pPaper = '';
+          let pArtworks = '';
+          let pCards = '';
+          let pTexts = '';
+
+          // 1. Dieline & Bleed
+          pDieline += `<path d="${ricePath}" transform="translate(270 391) scale(1.022) translate(-270 -391)" fill="none" stroke="#00a0e9" stroke-width="1" stroke-dasharray="6 4" />`;
+          pDieline += `<path d="${ricePath}" fill="none" stroke="#e6007e" stroke-width="1.8" />`;
+
+          // 2. Paper Background & Hand-drawn Double Border
+          pPaper += `<path d="${ricePath}" fill="#fbf7ee" />`;
+          pPaper += `<path d="${ricePath}" fill="none" stroke="#3b3228" stroke-width="2.4" stroke-linejoin="round" />`;
+          pPaper += `<path d="${ricePath}" transform="translate(270 391) scale(0.962) translate(-270 -391)" fill="none" stroke="#6e5844" stroke-width="1.15" stroke-dasharray="5 4" opacity="0.58" />`;
+
+          const clipBody = canvasEl.querySelector('.grain-clip-body');
+          if (clipBody) {
+            const allEls = clipBody.querySelectorAll('*');
+            allEls.forEach((el) => {
+              const cs = window.getComputedStyle(el);
+              if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return;
+
+              const rect = el.getBoundingClientRect();
+              if (rect.width <= 0 || rect.height <= 0) return;
+              const x = +(rect.left - rootRect.left).toFixed(2);
+              const y = +(rect.top - rootRect.top).toFixed(2);
+              const w = +rect.width.toFixed(2);
+              const h = +rect.height.toFixed(2);
+
+              // Artwork layer: <img> (excluding QR images) & inline <svg> illustrations
+              if (el.tagName === 'IMG' && !el.closest('.qr-canvas-box')) {
+                const href = el.getAttribute('src') || '';
+                if (href) {
+                  const frameEl = el.closest('.illus-frame');
+                  const fRect = frameEl ? frameEl.getBoundingClientRect() : rect;
+                  const fx = +(fRect.left - rootRect.left).toFixed(2);
+                  const fy = +(fRect.top - rootRect.top).toFixed(2);
+                  const fw = +fRect.width.toFixed(2);
+                  const fh = +fRect.height.toFixed(2);
+                  const clipId = `art-clip-${pageNum}-${Math.round(fx)}-${Math.round(fy)}`;
+                  sharedDefs += `<clipPath id="${clipId}"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="22" ry="22" /></clipPath>`;
+                  pArtworks += `<g clip-path="url(#${clipId})"><image href="${escXml(href)}" x="${fx}" y="${fy}" width="${fw}" height="${fh}" preserveAspectRatio="xMidYMid slice" /></g>`;
+                }
+                return;
+              }
+
+              if (el.tagName.toLowerCase() === 'svg' && !el.closest('button') && !el.closest('header')) {
+                // Skip pure decorative background wash SVGs if a custom raster artwork is present
+                const isBackdropWash = el.parentElement && el.parentElement.classList.contains('opacity-65');
+                const parentFrame = el.closest('.illus-frame');
+                const siblingImg = parentFrame ? parentFrame.querySelector('img[data-page-img]') : null;
+                if (siblingImg && siblingImg.style.display !== 'none' && siblingImg.getAttribute('src')) {
+                  return;
+                }
+                const svgClone = el.cloneNode(true);
+                svgClone.setAttribute('x', x);
+                svgClone.setAttribute('y', y);
+                svgClone.setAttribute('width', w);
+                svgClone.setAttribute('height', h);
+                const serializedSvg = serializer.serializeToString(svgClone);
+                if (isBackdropWash) {
+                  pPaper += `<g opacity="0.65">${serializedSvg}</g>`;
+                } else if (el.closest('.sketch-card')) {
+                  pCards += serializedSvg;
+                } else {
+                  pArtworks += serializedSvg;
+                }
+                return;
+              }
+
+              // Real Vector QR Code extraction
+              if (el.classList.contains('qr-canvas-box')) {
+                const qrUrl = el.getAttribute('data-qr-url');
+                pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#ffffff" stroke="#312b24" stroke-width="1.2" stroke-dasharray="3 2" />`;
+                if (qrUrl && typeof window.QRCode === 'function') {
+                  try {
+                    const tmpDiv = document.createElement('div');
+                    const qrObj = new window.QRCode(tmpDiv, {
+                      text: qrUrl,
+                      width: 128,
+                      height: 128,
+                      correctLevel: window.QRCode.CorrectLevel.M,
+                    });
+                    const model = qrObj._oQRCode;
+                    if (model && model.moduleCount) {
+                      const count = model.moduleCount;
+                      const pad = 4;
+                      const cell = +((w - pad * 2) / count).toFixed(3);
+                      let qrRects = '';
+                      for (let r = 0; r < count; r++) {
+                        for (let c = 0; c < count; c++) {
+                          if (model.isDark(r, c)) {
+                            qrRects += `<rect x="${+(x + pad + c * cell).toFixed(2)}" y="${+(y + pad + r * cell).toFixed(2)}" width="${cell}" height="${cell}" />`;
+                          }
+                        }
+                      }
+                      pTexts += `<g id="QR_Vector_P${pageNum}" fill="#2a3629">${qrRects}</g>`;
+                    }
+                  } catch (e) {
+                    // Fallback handled if QRCode internals unavailable
+                  }
+                }
+                return;
+              }
+
+              // Cards, badges, tapes, seals & borders -> Layer 4
+              const bg = parseColor(cs.backgroundColor);
+              const bw = parseFloat(cs.borderTopWidth) || parseFloat(cs.borderBottomWidth) || 0;
+              const bc = parseColor(cs.borderTopColor || cs.borderBottomColor);
+              const isWashi = el.classList.contains('washi-tape');
+              if (isWashi) {
+                const fillC = el.classList.contains('washi-green')
+                  ? '#8cae6e'
+                  : el.classList.contains('washi-mist')
+                  ? '#7c9aa6'
+                  : '#d5a13d';
+                pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fillC}" opacity="0.55" />`;
+              } else if (bg || (bw > 0 && bc)) {
+                const rx = +parseRadius(cs.borderTopLeftRadius, w, h).toFixed(2);
+                const fillAttr = bg ? `fill="${bg.color}" fill-opacity="${bg.opacity}"` : 'fill="none"';
+                const strokeAttr =
+                  bw > 0 && bc
+                    ? `stroke="${bc.color}" stroke-opacity="${bc.opacity}" stroke-width="${bw}"${
+                        cs.borderTopStyle === 'dashed' ? ' stroke-dasharray="4 3"' : ''
+                      }`
+                    : '';
+                pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${fillAttr} ${strokeAttr} />`;
+              }
+
+              // Leaf / inline text nodes -> Layer 5 (true editable SVG <text> positioned per line)
+              const hasDirectText = Array.from(el.childNodes).some(
+                (n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0
+              );
+              if (hasDirectText) {
+                const textColor = parseColor(cs.color) || { color: '#2d2924', opacity: 1 };
+                const fontSize = parseFloat(cs.fontSize) || 11;
+                const fontWeight = cs.fontWeight || '400';
+                const fontFamily = mapFontFamily(cs.fontFamily);
+                const range = document.createRange();
+
+                Array.from(el.childNodes).forEach((node) => {
+                  if (node.nodeType !== Node.TEXT_NODE) return;
+                  const raw = node.textContent.replace(/\s+/g, ' ');
+                  if (!raw.trim()) return;
+
+                  // Group characters into visual lines using Range bounding boxes
+                  const lines = [];
+                  let curLine = null;
+                  for (let i = 0; i < node.textContent.length; i++) {
+                    const ch = node.textContent[i];
+                    if (ch === '\n' || ch === '\r') continue;
+                    range.setStart(node, i);
+                    range.setEnd(node, i + 1);
+                    const cRect = range.getBoundingClientRect();
+                    if (cRect.width === 0 && cRect.height === 0) continue;
+                    const cy = Math.round(cRect.top - rootRect.top);
+                    if (!curLine || Math.abs(cy - curLine.top) > fontSize * 0.55) {
+                      curLine = {
+                        top: cy,
+                        left: cRect.left - rootRect.left,
+                        bottom: cRect.bottom - rootRect.top,
+                        text: ch,
+                      };
+                      lines.push(curLine);
+                    } else {
+                      curLine.text += ch;
+                    }
+                  }
+
+                  lines.forEach((ln) => {
+                    const cleanText = ln.text.replace(/\s+/g, ' ').trim();
+                    if (!cleanText) return;
+                    const txPos = +ln.left.toFixed(2);
+                    const tyPos = +(ln.top + fontSize * 0.88).toFixed(2);
+                    pTexts += `<text x="${txPos}" y="${tyPos}" font-family="${escXml(fontFamily)}" font-size="${fontSize}" font-weight="${fontWeight}" fill="${textColor.color}" fill-opacity="${textColor.opacity}">${escXml(cleanText)}</text>`;
+                  });
+                });
+              }
+            });
           }
-        }
-        const fullSvg = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2330 1740" width="2330px" height="1740px">
-  <title>富里文化生態地景導覽手冊 - Illustrator 向量刀模與出血線 (8頁)</title>
-  <g id="Dieline_And_Bleed_Guides">${grainsSvg}</g>
+
+          layer1Dieline += `<g id="Page_${pageNum}_Dieline" transform="translate(${tx}, ${ty})">${pDieline}</g>\n`;
+          layer2Paper += `<g id="Page_${pageNum}_Paper" transform="translate(${tx}, ${ty})" clip-path="url(#master-rice-clip)">${pPaper}</g>\n`;
+          layer3Artworks += `<g id="Page_${pageNum}_Artworks" transform="translate(${tx}, ${ty})" clip-path="url(#master-rice-clip)">${pArtworks}</g>\n`;
+          layer4Cards += `<g id="Page_${pageNum}_Cards" transform="translate(${tx}, ${ty})" clip-path="url(#master-rice-clip)">${pCards}</g>\n`;
+          layer5TextsAndQR += `<g id="Page_${pageNum}_Texts_QR" transform="translate(${tx}, ${ty})">${pTexts}</g>\n`;
+        });
+
+        // Restore live screen transforms & view state
+        canvases.forEach((c, i) => {
+          c.style.transform = prevTransforms[i];
+        });
+        if (wasSingle && overviewEl) overviewEl.classList.add('hidden');
+
+        const fullLayeredSvg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2330 1740" width="2330px" height="1740px">
+  <title>富里文化生態地景導覽手冊 - Illustrator 分層向量設計檔 (8頁完整版)</title>
+  <defs>
+    <clipPath id="master-rice-clip">
+      <path d="${ricePath}" />
+    </clipPath>
+    ${sharedDefs}
+  </defs>
+  <g id="Layer_5_Texts_And_QR" inkscape:label="文字與QR碼" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+${layer5TextsAndQR}  </g>
+  <g id="Layer_4_Cards_Decor" inkscape:label="卡片底框與裝飾" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+${layer4Cards}  </g>
+  <g id="Layer_3_Artworks" inkscape:label="水彩與向量插畫" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+${layer3Artworks}  </g>
+  <g id="Layer_2_Paper_Background" inkscape:label="米粒紙底與框線" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+${layer2Paper}  </g>
+  <g id="Layer_1_Dieline_Bleed" inkscape:label="刀模與出血線" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+${layer1Dieline}  </g>
 </svg>`;
-        const blob = new Blob([fullSvg], { type: 'image/svg+xml;charset=utf-8' });
+
+        const blob = new Blob([fullLayeredSvg], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'fuli_rice_brochure_dieline.svg';
+        a.download = 'fuli_rice_brochure_layered_AI.svg';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
