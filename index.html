@@ -2229,16 +2229,16 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                   }
                 }
               }
-              pTexts += `<g id="QR_Page_${p.num}">${qrRects}</g>`;
+              pTexts += `<g>${qrRects}</g>`;
             }
             return;
           }
 
-          // 點陣水彩圖 <img> -> Layer 04
+          // 點陣水彩圖 <img> -> Layer 04（同時輸出 xlink:href 與 href，讓 Illustrator 直接內嵌讀取、不跳連結遺失）
           if (el.tagName === 'IMG' && !el.closest('.qr-canvas-box')) {
             const href = el.getAttribute('src');
             if (href) {
-              pArtworks += `<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" href="${href}"/>`;
+              pArtworks += `<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" xlink:href="${href}" href="${href}"/>`;
             }
             return;
           }
@@ -2250,7 +2250,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             clone.setAttribute('y', y);
             clone.setAttribute('width', w);
             clone.setAttribute('height', h);
-            clone.querySelectorAll('[font-family]').forEach((t) => t.setAttribute('font-family', 'DFKai-SB'));
+            clone.querySelectorAll('[font-family]').forEach((t) => t.setAttribute('font-family', 'Microsoft JhengHei'));
             const svgStr = serializer.serializeToString(clone);
             if (el.closest('.sketch-card')) {
               pCards += svgStr;
@@ -2281,7 +2281,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             pCards += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" ${fillAttr} ${strokeAttr}/>`;
           }
 
-          // 純文字節點 -> Layer 02（使用單一 Windows 標準中文字型無警告）
+          // 純文字節點 -> Layer 02（統一使用 Microsoft JhengHei，Illustrator 零警告開啟）
           Array.from(el.childNodes).forEach((node) => {
             if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0) {
               const range = document.createRange();
@@ -2290,7 +2290,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               const fontSize = parseFloat(cs.fontSize) || 12;
               const fontWeight = parseInt(cs.fontWeight, 10) >= 600 ? 'bold' : 'normal';
               const textColor = parseColor(cs.color)?.color || '#2c2823';
-              const fontFamily = fontSize >= 17 ? 'DFKai-SB' : 'Microsoft JhengHei';
+              const fontFamily = 'Microsoft JhengHei';
 
               if (rects.length > 0) {
                 const fullText = node.textContent.replace(/\s+/g, ' ').trim();
